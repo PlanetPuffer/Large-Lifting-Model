@@ -10,7 +10,7 @@ Users sign in with Google, record their profile (experience, goals, injuries) an
 
 ## Tech stack
 
-- Frontend: React (the repository contains the built static bundle in `frontend/`)
+- Frontend: React 18, TypeScript, Vite, Tailwind CSS and TanStack Query, served by nginx
 - Backend: Python 3.12, Django 5.2, Django REST Framework, JWT auth with Google ID-token sign-in
 - Database: PostgreSQL
 - LLM: Google Gemini
@@ -55,9 +55,27 @@ pip install -r requirements-dev.txt
 DJANGO_SECRET_KEY=test DATABASE_URL=postgres://largelifting:largelifting@localhost:5432/largelifting pytest
 ```
 
-## Frontend
+## Running the app
 
-`frontend/` holds the compiled site (`index.html` plus hashed assets under `assets/`) as it was deployed. The React source is not part of this repository, so there is no build step here.
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Open http://localhost:8080 (set `APP_PORT` to change the port) and choose "Try the demo". nginx serves the web app and proxies `/api/` to the backend.
+
+The app listens on localhost only, because demo mode signs tokens with a key that is public in this repository. To expose it on your network on purpose, set a real `DJANGO_SECRET_KEY`, change the `web` port in `docker-compose.yml` to `"${APP_PORT:-8080}:80"`, and add the host name or IP to `DJANGO_ALLOWED_HOSTS`.
+
+Demo sign-in is limited to 10 per hour per client IP. Behind Docker Desktop every local visitor reaches the API from the same IP, so they share that limit.
+
+For frontend development, keep the backend running and start Vite, which proxies `/api/` to `http://127.0.0.1:8000`:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+npm test -- --run
+```
 
 ## Project structure
 
@@ -67,7 +85,7 @@ backend/
   accounts/          sign-in, tokens, profiles and the demo guest
   workouts/          workouts, recommendations and the Gemini and demo coaches
 documents/           proposal, requirements, design, test documents and diagrams
-frontend/            compiled web app
+frontend/            React web app (Vite) and its nginx config
 ```
 
 ## Context

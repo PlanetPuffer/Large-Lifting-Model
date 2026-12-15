@@ -61,6 +61,15 @@ def test_patch_updates_profile_and_user(auth_client, user):
 
 
 @pytest.mark.django_db
+def test_patch_can_clear_names(auth_client, user):
+    response = auth_client.patch("/api/me/", {"first_name": "", "last_name": ""}, format="json")
+
+    assert response.status_code == 200
+    user.refresh_from_db()
+    assert (user.first_name, user.last_name) == ("", "")
+
+
+@pytest.mark.django_db
 def test_patch_cannot_change_email_or_onboarded(auth_client, user):
     auth_client.patch("/api/me/", {"email": "evil@example.com", "onboarded": True}, format="json")
 
