@@ -5,12 +5,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from . import services
 from .serializers import (
     GoogleCredentialSerializer,
     ProfileSerializer,
     RefreshSerializer,
+    RefreshTokenSerializer,
     UserSerializer,
 )
 
@@ -45,10 +47,16 @@ class GoogleLoginView(APIView):
         serializer.is_valid(raise_exception=True)
         try:
             claims = services.verify_google_credential(serializer.validated_data["credential"])
+        except services.GoogleUnavailableError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
         except services.GoogleSignInError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         user = services.get_or_create_google_user(claims)
         return Response({**services.issue_tokens(user), "user": UserSerializer(user).data})
+
+
+class RefreshView(TokenRefreshView):
+    serializer_class = RefreshTokenSerializer
 
 
 class LogoutView(APIView):

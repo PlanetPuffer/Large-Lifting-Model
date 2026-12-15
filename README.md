@@ -36,7 +36,7 @@ docker compose up --build db api
 curl localhost:8000/api/health/
 ```
 
-`.env.example` runs as-is in demo mode, so no keys are needed. Outside demo mode set `DJANGO_SECRET_KEY`, `GOOGLE_CLIENT_ID` and `GEMINI_API_KEY` in `.env`.
+`.env.example` runs as-is in demo mode, so no keys are needed. Demo mode signs tokens with a fixed development key, so it is for local use only. Outside demo mode set `DJANGO_SECRET_KEY`, `GOOGLE_CLIENT_ID` and `GEMINI_API_KEY` in `.env`.
 
 To run the tests, start the database and use a local virtualenv:
 

@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.db import transaction
-from google.auth.exceptions import GoogleAuthError
+from django.db import IntegrityError, transaction
+from google.auth.exceptions import GoogleAuthError, TransportError
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -12,6 +12,10 @@ User = get_user_model()
 
 
 class GoogleSignInError(Exception):
+    pass
+
+
+class GoogleUnavailableError(GoogleSignInError):
     pass
 
 
@@ -27,6 +31,8 @@ def verify_google_credential(credential):
         claims = id_token.verify_oauth2_token(
             credential, google_requests.Request(), settings.GOOGLE_CLIENT_ID
         )
+    except TransportError as exc:
+        raise GoogleUnavailableError("Could not reach Google to verify the credential") from exc
     except (ValueError, GoogleAuthError) as exc:
         raise GoogleSignInError("Invalid Google credential") from exc
     if not claims.get("email") or not claims.get("email_verified"):
@@ -34,7 +40,6 @@ def verify_google_credential(credential):
     return claims
 
 
-@transaction.atomic
 def get_or_create_google_user(claims):
     email = claims["email"].lower()
     user = User.objects.filter(email__iexact=email).first()
@@ -46,7 +51,12 @@ def get_or_create_google_user(claims):
             last_name=claims.get("family_name", ""),
         )
         user.set_unusable_password()
-        user.save()
+        try:
+            with transaction.atomic():
+                user.save()
+        except IntegrityError:
+            # A concurrent sign-in created the same user first.
+            user = User.objects.get(username=email)
     get_or_create_profile(user)
     return user
 

@@ -114,3 +114,13 @@ def test_delete_removes_user_and_profile(auth_client, user, django_user_model):
 @pytest.mark.django_db
 def test_me_requires_authentication(client):
     assert client.get("/api/me/").status_code == 401
+
+
+@pytest.mark.django_db
+def test_refresh_after_account_deletion_is_unauthorized(auth_client, client, tokens):
+    assert auth_client.delete("/api/me/").status_code == 204
+
+    response = client.post("/api/auth/refresh/", {"refresh": tokens["refresh"]}, format="json")
+
+    assert response.status_code == 401
+    assert "detail" in response.json()

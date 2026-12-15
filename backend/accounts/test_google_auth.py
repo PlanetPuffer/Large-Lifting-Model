@@ -2,7 +2,7 @@ from unittest.mock import patch
 
 import pytest
 from django.contrib.auth import get_user_model
-from google.auth.exceptions import GoogleAuthError
+from google.auth.exceptions import GoogleAuthError, TransportError
 
 from accounts.models import Profile
 
@@ -41,9 +41,10 @@ def test_new_user_is_created_with_profile(client):
 @pytest.mark.django_db
 def test_existing_user_is_reused(client, user):
     claims = {**CLAIMS, "email": "ADA@example.com"}
-    with patch(VERIFY, return_value=claims):
+    with patch(VERIFY, return_value=claims) as verify:
         response = client.post(URL, {"credential": "tok"}, format="json")
 
+    assert verify.call_args.args[2] == "client-id.apps.googleusercontent.com"
     assert response.status_code == 200
     assert response.json()["user"]["id"] == user.id
     assert get_user_model().objects.count() == 1
@@ -68,6 +69,27 @@ def test_invalid_token(client, error):
     assert response.status_code == 400
     assert response.json() == {"detail": "Invalid Google credential"}
     assert not get_user_model().objects.exists()
+
+
+@pytest.mark.django_db
+def test_transport_error_is_bad_gateway(client):
+    with patch(VERIFY, side_effect=TransportError("certs unreachable")):
+        response = client.post(URL, {"credential": "tok"}, format="json")
+
+    assert response.status_code == 502
+    assert "detail" in response.json()
+    assert not get_user_model().objects.exists()
+
+
+@pytest.mark.django_db
+def test_concurrent_creation_reuses_existing_user(client):
+    existing = get_user_model().objects.create_user(username="new.user@example.com")
+    with patch(VERIFY, return_value=CLAIMS):
+        response = client.post(URL, {"credential": "tok"}, format="json")
+
+    assert response.status_code == 200
+    assert response.json()["user"]["id"] == existing.id
+    assert Profile.objects.filter(user=existing).count() == 1
 
 
 @pytest.mark.django_db

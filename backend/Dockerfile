@@ -7,8 +7,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
-RUN useradd --create-home app && chown -R app /app
+RUN useradd --create-home app
+COPY --chown=app . .
 USER app
 
 EXPOSE 8000
