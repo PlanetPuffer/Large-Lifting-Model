@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from rest_framework.test import APIClient
 
 from accounts import services
@@ -28,3 +29,20 @@ def tokens(user):
 def auth_client(client, tokens):
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
     return client
+
+
+@pytest.fixture
+def other_client(db):
+    user = get_user_model().objects.create_user(
+        username="grace@example.com", email="grace@example.com", first_name="Grace"
+    )
+    services.get_or_create_profile(user, injuries="Torn right hamstring")
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {services.issue_tokens(user)['access']}")
+    client.user = user
+    return client
+
+
+@pytest.fixture(autouse=True)
+def _clear_throttle_cache():
+    cache.clear()

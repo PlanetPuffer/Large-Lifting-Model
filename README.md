@@ -24,7 +24,14 @@ Users sign in with Google, record their profile (experience, goals, injuries) an
 | `POST /api/auth/google/` | Sign in with a Google ID token, returns JWT tokens |
 | `POST /api/auth/refresh/` | Rotate the refresh token |
 | `POST /api/auth/logout/` | Blacklist a refresh token |
+| `POST /api/auth/guest/` | Sign in as a seeded guest (demo mode only) |
 | `GET/PATCH/DELETE /api/me/` | Read, update or delete the profile |
+| `GET/POST /api/workouts/` | List workouts, or generate a new one |
+| `GET/PATCH/DELETE /api/workouts/{id}/` | Read, rate, complete or delete a workout |
+| `POST /api/workouts/{id}/adjust/` | Revise a workout with a change request |
+| `GET /api/recommendation/` | Today's suggested workout |
+
+Request and response shapes are in [docs/api.md](docs/api.md).
 
 ## Running the backend
 
@@ -36,7 +43,7 @@ docker compose up --build db api
 curl localhost:8000/api/health/
 ```
 
-`.env.example` runs as-is in demo mode, so no keys are needed. Demo mode signs tokens with a fixed development key, so it is for local use only. Outside demo mode set `DJANGO_SECRET_KEY`, `GOOGLE_CLIENT_ID` and `GEMINI_API_KEY` in `.env`.
+`.env.example` runs as-is in demo mode, so no keys are needed. Demo mode signs tokens with a fixed development key, so it is for local use only. Without a `GEMINI_API_KEY` a built-in demo coach writes the workouts, and `POST /api/auth/guest/` signs you in with a seeded account. Outside demo mode set `DJANGO_SECRET_KEY`, `GOOGLE_CLIENT_ID` and `GEMINI_API_KEY` in `.env`.
 
 To run the tests, start the database and use a local virtualenv:
 
@@ -57,7 +64,8 @@ DJANGO_SECRET_KEY=test DATABASE_URL=postgres://largelifting:largelifting@localho
 ```
 backend/
   config/            Django settings and URLs
-  accounts/          sign-in, tokens and profiles
+  accounts/          sign-in, tokens, profiles and the demo guest
+  workouts/          workouts, recommendations and the Gemini and demo coaches
 documents/           proposal, requirements, design, test documents and diagrams
 frontend/            compiled web app
 ```
