@@ -124,7 +124,7 @@ function SignInActions() {
       </div>
       {demo_mode && (
         <p className="max-w-md text-sm text-muted">
-          The demo signs you in as Alex, a sample athlete with five weeks of training logged. No account needed.
+          The demo signs you in as Alex, a sample athlete with a month of training logged. No account needed.
         </p>
       )}
       {!demo_mode && !google_client_id && (

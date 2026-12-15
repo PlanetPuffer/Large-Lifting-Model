@@ -37,7 +37,7 @@ Recommendation {date: "YYYY-MM-DD", kind: "starter" | "personal", headline, reas
 | GET | `/api/health/` | public | `{"status": "ok"}` |
 | GET | `/api/config/` | public | `{demo_mode, google_client_id}` |
 | POST | `/api/auth/google/` | public | `{credential}` (Google ID token) returns TokenPair. 400 if Google sign-in is not configured or the token is invalid |
-| POST | `/api/auth/guest/` | public | Returns a TokenPair for a new seeded guest. 404 unless `DEMO_MODE=true`. Limited to 10 requests per hour per IP (429 after that) |
+| POST | `/api/auth/guest/` | public | Returns a TokenPair for a new seeded guest. 404 unless `DEMO_MODE=true`. Limited per IP to `GUEST_THROTTLE_RATE` (default `10/hour`; 429 after that) |
 | POST | `/api/auth/refresh/` | public | `{refresh}` returns `{access, refresh}`; the old refresh token is blacklisted |
 | POST | `/api/auth/logout/` | yes | `{refresh}` returns 204 and blacklists it |
 | GET, PATCH, DELETE | `/api/me/` | yes | Profile. DELETE returns 204 and removes the account with its data |
@@ -83,7 +83,7 @@ The server uses one of two coaches, chosen once at startup:
 
 ## Demo mode
 
-With `DEMO_MODE=true`, `POST /api/auth/guest/` creates a throwaway user ("Alex Rivera") with an onboarded profile and about 13 completed workouts spread over the last five weeks, one of them adjusted. Guests are ordinary users flagged `is_guest`.
+With `DEMO_MODE=true`, `POST /api/auth/guest/` creates a throwaway user ("Alex Rivera") with an onboarded profile and about 13 completed workouts spread over the last month, one of them adjusted. Guests are ordinary users flagged `is_guest`.
 
 Guests are not removed automatically. Delete those older than 24 hours with the management command, from cron or by hand:
 
