@@ -124,7 +124,7 @@ Demo mode lets the whole app run without keys. `DEMO_MODE=true` does three thing
 
 ## Deployment notes
 
-- Compose publishes `web` on `127.0.0.1:${APP_PORT:-8080}`, the API on `127.0.0.1:8000` and Postgres on `127.0.0.1:${DB_PORT:-5432}`. Nothing is exposed to the network by default. That matters because the demo signing key is public in this repository.
+- Compose publishes `web` on `127.0.0.1:${APP_PORT:-8080}`, the API on `127.0.0.1:${API_PORT:-8000}` and Postgres on `127.0.0.1:${DB_PORT:-5432}`. Nothing is exposed to the network by default. That matters because the demo signing key is public in this repository.
 - To host it for real, set `DEMO_MODE=false`, a long random `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `GOOGLE_CLIENT_ID` and `GEMINI_API_KEY`, and change the `web` port mapping to listen on the host you want. Put TLS in front, for example a reverse proxy or a load balancer. The container does not terminate TLS.
 - `api` runs three gunicorn workers and applies migrations when it starts. The guest throttle counts requests in the Django cache, which is per process, so with several workers the effective limit is looser than the configured rate.
 - The nginx config sets a Content-Security-Policy that allows Google Identity Services, hashed build assets are cached for a year, and `index.html` is always revalidated.
