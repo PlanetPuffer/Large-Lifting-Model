@@ -50,7 +50,7 @@ Please follow this guide to setup your own Django backend server
     CREATE DATABASE llm_db;
 
     -- Use this username and password to setup pgadmin4
-    CREATE USER userdb WITH PASSWORD 'largeliftingmodel';  
+    CREATE USER userdb WITH PASSWORD 'change-me';  
 
     -- Optimizing PostgreSQL's configuration
     ALTER ROLE userdb SET client_encoding TO 'utf8';
@@ -68,6 +68,7 @@ Please follow this guide to setup your own Django backend server
 4. Edit the config.ini file to match the database name, user and password created in the previous steps (or copy the below example for now)
     - config.ini:
         ```ini
+        # DEBUG, ALLOWED_HOSTS = * and CORS_ALLOW_ALL_ORIGINS are local-development settings.
         [Django]
         SECRET_KEY = key
         DEBUG = True
@@ -79,7 +80,7 @@ Please follow this guide to setup your own Django backend server
         HOST = localhost
         PORT = 5432
         USER = userdb
-        PASSWORD = largeliftingmodel
+        PASSWORD = change-me
 
         [Google]
         CLIENT_ID = 

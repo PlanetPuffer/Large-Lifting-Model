@@ -42,7 +42,7 @@ Requires Python 3.9+ and a local PostgreSQL server.
 3. Install dependencies and start the server from `backend/llm-backend`, since the settings read `../config/config.ini` relative to that folder:
    ```bash
    python -m venv .venv && source .venv/bin/activate
-   pip install -r ../requirements.txt
+   pip install -r requirements.txt
    cd llm-backend
    python manage.py migrate
    python manage.py runserver
