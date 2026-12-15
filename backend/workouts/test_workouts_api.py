@@ -7,7 +7,7 @@ from workouts import services
 from workouts.coach import GeminiCoach
 from workouts.models import Workout
 
-from .conftest import GOOD_VERSION, FailingCoach, FakeClient
+from .conftest import GOOD_VERSION, FailingCoach, FakeClient, RecordingCoach
 
 
 @pytest.fixture
@@ -130,6 +130,8 @@ def test_adjust_appends_and_selects_new_version(auth_client, workout):
     assert body["versions"][0] == workout["versions"][0]
     assert body["versions"][1]["index"] == 1
     assert body["versions"][1]["change_request"] == "no jumping"
+    assert body["versions"][0]["based_on"] is None
+    assert body["versions"][1]["based_on"] == 0
 
 
 def test_adjust_builds_on_the_selected_version(auth_client, workout):
@@ -140,7 +142,22 @@ def test_adjust_builds_on_the_selected_version(auth_client, workout):
     body = auth_client.post(url + "adjust/", {"change_request": "easier"}, format="json").json()
 
     assert [v["index"] for v in body["versions"]] == [0, 1, 2]
+    assert [v["based_on"] for v in body["versions"]] == [None, 0, 0]
     assert body["selected_version"] == 2
+
+
+def test_adjust_passes_the_coach_only_the_selected_lineage(auth_client, workout, use_coach):
+    coach = use_coach(RecordingCoach())
+    url = f"/api/workouts/{workout['id']}/"
+    auth_client.post(url + "adjust/", {"change_request": "harder"}, format="json")
+    auth_client.patch(url, {"selected_version": 0}, format="json")
+    auth_client.post(url + "adjust/", {"change_request": "easier"}, format="json")
+    auth_client.post(url + "adjust/", {"change_request": "shorter"}, format="json")
+
+    body = auth_client.get(url).json()
+    assert [v["based_on"] for v in body["versions"]] == [None, 0, 0, 2]
+    # v4 builds on v3, which went back to v1: the "harder" branch is not part of its history.
+    assert [[v["index"] for v in history] for history in coach.histories] == [[0], [0], [0, 2]]
 
 
 @pytest.mark.parametrize("change_request", ["", "x" * 501])
@@ -327,4 +344,20 @@ def test_concurrent_style_updates_do_not_overwrite_each_other(user, request_body
     final = Workout.objects.get(pk=created.pk)
     assert len(final.versions) == 3
     assert [v["index"] for v in final.versions] == [0, 1, 2]
+    assert [v["based_on"] for v in final.versions] == [None, 0, 0]
     assert final.rating == 4 and final.selected_version == 2
+
+
+def test_lineage_follows_based_on_back_to_the_original():
+    versions = [
+        {"index": 0, "based_on": None},
+        {"index": 1, "based_on": 0},
+        {"index": 2, "based_on": 0},
+        {"index": 3, "based_on": 2},
+        {"index": 4, "based_on": None},
+    ]
+
+    assert [v["index"] for v in services.lineage(versions, 3)] == [0, 2, 3]
+    assert [v["index"] for v in services.lineage(versions, 0)] == [0]
+    # A rewrite stored before parents were recorded stands alone.
+    assert [v["index"] for v in services.lineage(versions, 4)] == [4]

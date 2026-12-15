@@ -54,6 +54,15 @@ class FailingCoach:
     adjust = recommend = generate
 
 
+class RecordingCoach(DemoCoach):
+    def __init__(self):
+        self.histories = []
+
+    def adjust(self, profile, request, versions, change_request):
+        self.histories.append(versions)
+        return super().adjust(profile, request, versions, change_request)
+
+
 class CountingCoach(DemoCoach):
     def __init__(self):
         self.recommend_calls = 0

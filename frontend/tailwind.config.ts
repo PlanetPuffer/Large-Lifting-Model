@@ -18,6 +18,7 @@ export default {
         muted: token("muted"),
         accent: { DEFAULT: token("accent"), fg: token("accent-fg"), ink: token("accent-ink") },
         danger: { DEFAULT: token("danger"), fg: token("danger-fg"), ink: token("danger-ink") },
+        warn: { DEFAULT: token("warn"), ink: token("warn-ink") },
         ring: token("ring"),
       },
       borderRadius: {

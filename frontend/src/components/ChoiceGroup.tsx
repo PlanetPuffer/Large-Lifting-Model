@@ -18,6 +18,8 @@ type ChoiceGroupProps<T extends string> = {
   /** "cards" for a few rich options, "tiles" for a grid of short ones, "segmented" for an inline row. */
   layout?: "cards" | "tiles" | "segmented";
   optional?: boolean;
+  /** Overrides for the options container, such as a different column count. */
+  className?: string;
 };
 
 /** A radio group drawn as selectable cards. Native radios keep keyboard and screen reader behaviour. */
@@ -30,6 +32,7 @@ export function ChoiceGroup<T extends string>({
   error,
   layout = "cards",
   optional = false,
+  className,
 }: ChoiceGroupProps<T>) {
   const errorId = `${name}-error`;
   return (
@@ -43,6 +46,7 @@ export function ChoiceGroup<T extends string>({
           layout === "cards" && "grid gap-2 sm:grid-cols-3",
           layout === "tiles" && "grid grid-cols-2 gap-2 sm:grid-cols-4",
           layout === "segmented" && "flex flex-wrap gap-2",
+          className,
         )}
       >
         {options.map((option) => {

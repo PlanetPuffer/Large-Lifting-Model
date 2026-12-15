@@ -16,6 +16,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    globalSetup: ["./src/test/timezone.ts"],
     setupFiles: ["./src/test/setup.ts"],
     css: false,
   },

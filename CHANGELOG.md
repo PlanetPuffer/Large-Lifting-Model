@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - AI workout coach: `POST /api/workouts/` builds a workout and `POST /api/workouts/{id}/adjust/` appends a revised version. Workouts can be listed, rated, completed, switched between versions and deleted.
+- Each workout version records `based_on`, the version it was rewritten from. Adjusting gives the coach only the selected version's lineage, so going back and rewriting again ignores the abandoned branch.
 - `GET /api/recommendation/` suggests today's workout from recent history, cached per UTC day, with a starter suggestion for users who have no workouts yet.
 - `GeminiCoach` using Google Gemini structured output, validated strictly with one retry. Coach failures return `502` with a readable message and store nothing.
 - Keyless demo mode: a deterministic `DemoCoach` and `POST /api/auth/guest/`, which signs in a seeded guest account.
@@ -16,6 +17,10 @@ All notable changes to this project are documented here. The format follows
 - API reference in `docs/api.md`.
 - New web app in `frontend/`: sign-in with the demo account or Google, a short onboarding flow, an editable profile with sign-out and account deletion, and a light and dark theme. Expired sessions refresh silently.
 - `web` service in Docker Compose that serves the app with nginx on `127.0.0.1:APP_PORT` (default 8080) and proxies `/api/` to the backend.
+- Today screen with the day's recommended workout, a one-tap "Build this workout" that fills in the Build form, this week's progress and streak, and recent workouts.
+- Build screen for choosing type, difficulty, length, equipment and focus, with optional exercises to include or skip and notes for the coach. A coach failure keeps the form and offers a retry.
+- Workout page with exercises by section, rewrites from free text or quick chips, a side-by-side comparison of the new and previous versions (tabs on phones), a version picker, logging with rating, time taken and notes, and delete.
+- History screen with workouts and minutes per week and the type split over the last eight weeks, plus a timeline filterable by type and status.
 
 ### Changed
 

@@ -1,27 +1,15 @@
-import { BicepsFlexed, Dumbbell, Flower2, HeartPulse, PersonStanding, Repeat, Zap } from "lucide-react";
-import type { ReactNode } from "react";
 import { ChoiceGroup } from "@/components/ChoiceGroup";
 import { Field } from "@/components/Field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { TYPE_ICONS } from "@/lib/icons";
 import { EXPERIENCE, GENDERS, WORKOUT_TYPES } from "@/lib/labels";
-import type { WorkoutType } from "@/lib/types";
 import type { DraftErrors, ProfileDraft } from "./profileForm";
 
 export type FieldsProps = {
   draft: ProfileDraft;
   onChange: (patch: Partial<ProfileDraft>) => void;
   errors: DraftErrors;
-};
-
-const TYPE_ICONS: Record<WorkoutType, ReactNode> = {
-  strength: <Dumbbell />,
-  hypertrophy: <BicepsFlexed />,
-  cardio: <HeartPulse />,
-  hiit: <Zap />,
-  circuit: <Repeat />,
-  mobility: <PersonStanding />,
-  yoga: <Flower2 />,
 };
 
 const today = () => new Date().toLocaleDateString("en-CA");

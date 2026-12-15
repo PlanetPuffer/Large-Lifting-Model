@@ -1,6 +1,16 @@
 import { api } from "./api";
 import { sessionStore } from "./session";
-import type { AppConfig, Profile, ProfileUpdate, TokenPair } from "./types";
+import type {
+  AppConfig,
+  Profile,
+  ProfileUpdate,
+  Recommendation,
+  TokenPair,
+  Workout,
+  WorkoutRequest,
+  WorkoutSummary,
+  WorkoutUpdate,
+} from "./types";
 
 export const endpoints = {
   config: () => api<AppConfig>("/config/", { auth: false }),
@@ -13,4 +23,13 @@ export const endpoints = {
   me: () => api<Profile>("/me/"),
   updateMe: (update: ProfileUpdate) => api<Profile>("/me/", { method: "PATCH", json: update }),
   deleteMe: () => api<void>("/me/", { method: "DELETE" }),
+  recommendation: () => api<Recommendation>("/recommendation/"),
+  workouts: () => api<WorkoutSummary[]>("/workouts/"),
+  workout: (id: number) => api<Workout>(`/workouts/${id}/`),
+  createWorkout: (request: WorkoutRequest) => api<Workout>("/workouts/", { method: "POST", json: request }),
+  updateWorkout: (id: number, update: WorkoutUpdate) =>
+    api<Workout>(`/workouts/${id}/`, { method: "PATCH", json: update }),
+  deleteWorkout: (id: number) => api<void>(`/workouts/${id}/`, { method: "DELETE" }),
+  adjustWorkout: (id: number, changeRequest: string) =>
+    api<Workout>(`/workouts/${id}/adjust/`, { method: "POST", json: { change_request: changeRequest } }),
 };

@@ -13,15 +13,25 @@ RECENT_COUNT = 3
 DIFFICULTY_BY_EXPERIENCE = {"beginner": "easy", "intermediate": "medium", "advanced": "hard"}
 
 
-def _version(draft: VersionDraft, index, change_request=None):
+def version_entry(draft: VersionDraft, index, *, based_on=None, change_request=None, created=None):
     return {
         "index": index,
         "title": draft.title,
         "summary": draft.summary,
         "exercises": [e.model_dump() for e in draft.exercises],
         "change_request": change_request,
-        "created": timezone.now().isoformat(),
+        "based_on": based_on,
+        "created": (created or timezone.now()).isoformat(),
     }
+
+
+def lineage(versions, index):
+    """The chain of versions that led to `index`, oldest first, skipping sibling rewrites."""
+    chain = []
+    while index is not None:
+        chain.append(versions[index])
+        index = versions[index]["based_on"]
+    return chain[::-1]
 
 
 def recent_workouts(user, limit=RECENT_COUNT):
@@ -40,16 +50,20 @@ def recent_workouts(user, limit=RECENT_COUNT):
 def create_workout(user, request):
     profile = get_or_create_profile(user)
     draft = get_coach().generate(profile, request, recent_workouts(user))
-    return Workout.objects.create(user=user, request=request, versions=[_version(draft, 0)])
+    return Workout.objects.create(user=user, request=request, versions=[version_entry(draft, 0)])
 
 
 def adjust_workout(workout, change_request):
     profile = get_or_create_profile(workout.user)
-    history = workout.versions[: workout.selected_version + 1]
+    based_on = workout.selected_version
+    history = lineage(workout.versions, based_on)
     draft = get_coach().adjust(profile, workout.request, history, change_request)
     with transaction.atomic():
         locked = Workout.objects.select_for_update().get(pk=workout.pk)
-        locked.versions = [*locked.versions, _version(draft, len(locked.versions), change_request)]
+        entry = version_entry(
+            draft, len(locked.versions), based_on=based_on, change_request=change_request
+        )
+        locked.versions = [*locked.versions, entry]
         locked.selected_version = len(locked.versions) - 1
         locked.save(update_fields=["versions", "selected_version"])
     return locked
