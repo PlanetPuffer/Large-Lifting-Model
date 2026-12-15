@@ -113,3 +113,22 @@ def test_guest_sign_in_is_throttled_per_ip(client, demo, user, monkeypatch):
     statuses = [client.post("/api/auth/guest/").status_code for _ in range(11)]
 
     assert statuses == [200] * 10 + [429]
+
+
+def test_guest_throttle_rate_comes_from_the_environment(monkeypatch):
+    import importlib
+
+    from config import settings as settings_module
+
+    try:
+        monkeypatch.setenv("GUEST_THROTTLE_RATE", "3/minute")
+        assert importlib.reload(settings_module).REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] == {
+            "guest": "3/minute"
+        }
+        monkeypatch.delenv("GUEST_THROTTLE_RATE")
+        assert importlib.reload(settings_module).REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] == {
+            "guest": "10/hour"
+        }
+    finally:
+        monkeypatch.undo()
+        importlib.reload(settings_module)
