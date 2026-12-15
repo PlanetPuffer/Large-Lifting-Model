@@ -22,6 +22,7 @@ All notable changes to this project are documented here. The format follows
 - Sign-in verifies a Google ID token (`POST /api/auth/google/`) instead of the OAuth code exchange.
 - API routes moved to `/api/` (`/api/me/`, `/api/auth/refresh/`, `/api/auth/logout/`, `/api/config/`, `/api/health/`).
 - Profile fields renamed and consolidated into one `Profile` model with contract enums.
+- `PATCH /api/me/` accepts blank first and last names.
 - Backend now runs in Docker Compose with PostgreSQL 17.
 - `GEMINI_MODEL` defaults to `gemini-3.8-flash`.
 

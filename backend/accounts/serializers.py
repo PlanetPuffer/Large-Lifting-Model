@@ -20,8 +20,12 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class ProfileSerializer(serializers.ModelSerializer):
-    first_name = serializers.CharField(source="user.first_name", max_length=150, required=False)
-    last_name = serializers.CharField(source="user.last_name", max_length=150, required=False)
+    first_name = serializers.CharField(
+        source="user.first_name", max_length=150, required=False, allow_blank=True
+    )
+    last_name = serializers.CharField(
+        source="user.last_name", max_length=150, required=False, allow_blank=True
+    )
     email = serializers.EmailField(source="user.email", read_only=True)
     onboarded = serializers.BooleanField(read_only=True)
     height_cm = serializers.FloatField(min_value=50, max_value=300, allow_null=True, required=False)
