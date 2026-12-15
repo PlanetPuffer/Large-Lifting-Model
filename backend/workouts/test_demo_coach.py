@@ -137,6 +137,7 @@ def test_no_jumping_swaps_jump_movements():
     after = adjust(before, "no jumping", workout_type="hiit", equipment="bodyweight")
 
     assert "jump" not in flags(after)
+    assert all(e.duration_seconds == 40 for e in after.exercises if e.section == "main")
     assert len(names(after, "main")) == len(names(before, "main"))
     assert set(names(after)) != set(names(before))
     assert "swapped" in after.summary.lower()

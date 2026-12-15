@@ -537,7 +537,7 @@ def _swap(plan, exercises, should_swap):
         plan.used.discard(move.name)
         if replacement is not None:
             plan.used.add(replacement.name)
-            exercises[index] = _carry_rx(ex, replacement)
+            exercises[index] = _carry_rx(ex, replacement, plan.wtype)
             swapped.append((move.name, replacement.name))
         elif sum(e["section"] == ex["section"] for e in exercises) > 2:
             del exercises[index]
@@ -553,8 +553,11 @@ def _swap(plan, exercises, should_swap):
     return notes
 
 
-def _carry_rx(ex, move):
+def _carry_rx(ex, move, wtype):
     out = {**ex, "name": move.name, "cue": move.cue}
+    if wtype in ("hiit", "cardio", "yoga", "mobility") and ex["section"] == "main":
+        out["reps"] = "each side" if move.per_side else None
+        return out
     if move.timed and ex["reps"] and ex["section"] == "main":
         out["duration_seconds"] = move.timed if move.timed > 1 else 45
         out["reps"] = "each side" if move.per_side else None
