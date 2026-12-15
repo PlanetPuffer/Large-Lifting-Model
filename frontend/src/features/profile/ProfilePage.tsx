@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { PageHeader } from "@/components/PageHeader";
 import { Stat } from "@/components/Stat";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError } from "@/lib/api";
+import { focusFirstField } from "@/lib/focus";
 import { useAuth } from "@/lib/auth";
 import { endpoints } from "@/lib/endpoints";
 import { ageFrom, fullName, initials } from "@/lib/format";
@@ -38,6 +39,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
   const [errors, setErrors] = useState<DraftErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const saved = toDraft(profile);
   const dirty = (Object.keys(draft) as (keyof ProfileDraft)[]).some((key) => draft[key] !== saved[key]);
@@ -50,8 +52,10 @@ function ProfileForm({ profile }: { profile: Profile }) {
       toast({ title: "Profile saved" });
     },
     onError: (error) => {
-      if (error instanceof ApiError && Object.keys(error.fields).length > 0) setErrors(error.fields as DraftErrors);
+      const fields = error instanceof ApiError ? error.fields : {};
+      setErrors(fields as DraftErrors);
       setFormError(error.message);
+      focusFirstField(formRef.current, Object.keys(fields));
     },
   });
 
@@ -62,7 +66,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
     setFormError(null);
     const missing = requiredErrors(draft);
     setErrors(missing);
-    if (Object.keys(missing).length > 0) return;
+    if (Object.keys(missing).length > 0) return focusFirstField(formRef.current, Object.keys(missing));
     save.mutate(toUpdate(draft));
   }
 
@@ -116,7 +120,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         </div>
       </Card>
 
-      <form onSubmit={onSubmit} noValidate className="grid gap-6">
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="grid gap-6">
         {SECTIONS.map(({ title, description, Fields }) => (
           <Card key={title}>
             <CardHeader>

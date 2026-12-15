@@ -63,7 +63,11 @@ describe("profile", () => {
 
     expect(await screen.findByText("Ensure this value is less than or equal to 300.")).toBeInTheDocument();
     expect(height).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByRole("alert")).toHaveTextContent("Check the highlighted fields.");
+    expect(height).toHaveFocus();
+    expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual([
+      "Ensure this value is less than or equal to 300.",
+      "Check the highlighted fields.",
+    ]);
 
     await user.click(screen.getByRole("button", { name: "Discard" }));
     expect(height).toHaveValue(178);

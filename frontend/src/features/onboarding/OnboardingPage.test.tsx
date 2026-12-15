@@ -61,8 +61,11 @@ describe("onboarding", () => {
     await screen.findByRole("heading", { name: "Your training" });
     await user.click(screen.getByRole("button", { name: /Continue/ }));
 
-    expect(screen.getByText("Pick your experience level.")).toBeInTheDocument();
-    expect(screen.getByText("Pick the kind of training you enjoy most.")).toBeInTheDocument();
+    expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual([
+      "Pick your experience level.",
+      "Pick the kind of training you enjoy most.",
+    ]);
+    expect(screen.getByRole("radio", { name: /Beginner/ })).toHaveFocus();
     expect(screen.getByRole("heading", { name: "Your training" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("radio", { name: /Beginner/ }));

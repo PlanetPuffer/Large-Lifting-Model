@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
+import { focusFirstField } from "@/lib/focus";
 import { useAuth } from "@/lib/auth";
 import { endpoints } from "@/lib/endpoints";
 import { queryKeys, useProfile } from "@/lib/queries";
@@ -45,6 +46,7 @@ export default function OnboardingPage() {
   const queryClient = useQueryClient();
   const { data: profile } = useProfile();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<ProfileDraft | null>(() => (profile ? toDraft(profile) : null));
   const [errors, setErrors] = useState<DraftErrors>({});
@@ -82,7 +84,7 @@ export default function OnboardingPage() {
     if (step === 1) {
       const missing = requiredErrors(draft);
       setErrors(missing);
-      if (Object.keys(missing).length > 0) return;
+      if (Object.keys(missing).length > 0) return focusFirstField(formRef.current, Object.keys(missing));
     }
     if (!last) return setStep(step + 1);
     setFormError(null);
@@ -125,7 +127,7 @@ export default function OnboardingPage() {
         </h1>
         <p className="mt-4 text-[17px] text-muted">{current.lede}</p>
 
-        <form onSubmit={onSubmit} noValidate className="mt-10 grid gap-10">
+        <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-10 grid gap-10">
           <current.Fields
             draft={draft}
             errors={errors}

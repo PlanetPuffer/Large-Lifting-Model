@@ -65,6 +65,7 @@ export function ChoiceGroup<T extends string>({
                 value={option.value}
                 checked={checked}
                 onChange={() => onChange(option.value)}
+                aria-invalid={Boolean(error)}
                 className="sr-only"
               />
               {option.icon && (
@@ -79,7 +80,7 @@ export function ChoiceGroup<T extends string>({
         })}
       </div>
       {error && (
-        <p id={errorId} className="text-[13px] font-medium text-danger-ink">
+        <p id={errorId} role="alert" className="text-[13px] font-medium text-danger-ink">
           {error}
         </p>
       )}
