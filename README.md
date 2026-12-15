@@ -34,9 +34,9 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open http://localhost:8080 and click **Try the demo**. That signs you in as Alex, a sample athlete with five weeks of training logged, and the demo coach writes the workouts. No keys or accounts are needed.
+Open http://localhost:8080 and click **Try the demo**. That signs you in as Alex, a sample athlete with a month of training logged, and the demo coach writes the workouts. No keys or accounts are needed.
 
-To use another port, set `APP_PORT` in `.env`.
+If port 5432, 8000 or 8080 is already taken, set `DB_PORT`, `API_PORT` or `APP_PORT` in `.env`.
 
 ### Use real Gemini and Google sign-in
 
@@ -107,7 +107,7 @@ npm run lint && npm run typecheck && npm test -- --run
 
 # End to end: the full stack in Docker, driven by Playwright
 echo "GUEST_THROTTLE_RATE=1000/hour" >> .env
-docker compose up --build -d
+docker compose up --build -d --wait
 cd e2e
 npm ci && npx playwright install chromium
 npm test

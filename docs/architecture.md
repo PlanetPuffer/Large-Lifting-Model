@@ -120,7 +120,7 @@ Views turn `CoachError` into `502 {"detail": ...}` and log the cause.
 
 ## Demo mode
 
-Demo mode lets the whole app run without keys. `DEMO_MODE=true` does three things: it lets the API start without `DJANGO_SECRET_KEY` (it signs tokens with a fixed development key and logs a warning), it enables `/api/auth/guest/`, and it makes the web app offer "Try the demo". A guest is "Alex Rivera", an onboarded intermediate lifter with a shoulder injury, 13 completed workouts over about five weeks (one of them adjusted with "no jumping"), and a personal recommendation. `prune_guests` deletes guest accounts older than 24 hours.
+Demo mode lets the whole app run without keys. `DEMO_MODE=true` does three things: it lets the API start without `DJANGO_SECRET_KEY` (it signs tokens with a fixed development key and logs a warning), it enables `/api/auth/guest/`, and it makes the web app offer "Try the demo". A guest is "Alex Rivera", an onboarded intermediate lifter with a shoulder injury, 13 completed workouts over about a month (one of them adjusted with "no jumping"), and a personal recommendation. `prune_guests` deletes guest accounts older than 24 hours.
 
 ## Deployment notes
 

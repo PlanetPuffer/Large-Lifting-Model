@@ -83,7 +83,7 @@ The server uses one of two coaches, chosen once at startup:
 
 ## Demo mode
 
-With `DEMO_MODE=true`, `POST /api/auth/guest/` creates a throwaway user ("Alex Rivera") with an onboarded profile and about 13 completed workouts spread over the last five weeks, one of them adjusted. Guests are ordinary users flagged `is_guest`.
+With `DEMO_MODE=true`, `POST /api/auth/guest/` creates a throwaway user ("Alex Rivera") with an onboarded profile and about 13 completed workouts spread over the last month, one of them adjusted. Guests are ordinary users flagged `is_guest`.
 
 Guests are not removed automatically. Delete those older than 24 hours with the management command, from cron or by hand:
 

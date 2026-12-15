@@ -22,7 +22,7 @@ A full rebuild of the ENSF 607/608 course project as an app you can run with one
   - Build screen for choosing type, difficulty, length, equipment and focus, with optional exercises to include or skip and notes for the coach. A coach failure keeps the form and offers a retry.
   - Workout page with exercises by section, rewrites from free text or quick chips, a side-by-side comparison of the new and previous versions (tabs on phones), a version picker, logging with rating, time taken and notes, and delete.
   - History screen with workouts and minutes per week and the type split over the last eight weeks, plus a timeline filterable by type and status.
-- `web` service in Docker Compose that serves the app with nginx on `127.0.0.1:APP_PORT` (default 8080) and proxies `/api/` to the backend.
+- `web` service in Docker Compose that serves the app with nginx on `127.0.0.1:APP_PORT` (default 8080) and proxies `/api/` to the backend. The host ports are configurable with `APP_PORT`, `API_PORT` and `DB_PORT`.
 - Playwright end-to-end tests in `e2e/`, run in CI against the Docker Compose stack: the full guest journey, and a check that one guest cannot read, change or adjust another guest's workout.
 - README rewritten with screenshots, `docs/architecture.md`, and an API reference in `docs/api.md`.
 
