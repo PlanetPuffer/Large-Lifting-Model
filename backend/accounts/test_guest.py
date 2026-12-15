@@ -129,6 +129,10 @@ def test_guest_throttle_rate_comes_from_the_environment(monkeypatch):
         assert importlib.reload(settings_module).REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] == {
             "guest": "10/hour"
         }
+        monkeypatch.setenv("GUEST_THROTTLE_RATE", "")
+        assert importlib.reload(settings_module).REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] == {
+            "guest": "10/hour"
+        }
     finally:
         monkeypatch.undo()
         importlib.reload(settings_module)
