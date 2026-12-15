@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Dark is the default theme; .light on <html> switches to the light tokens. */
+  :root {
+    color-scheme: dark;
+    --bg: 9 10 12;
+    --surface: 18 20 23;
+    --raised: 28 31 35;
+    --border: 41 45 51;
+    --fg: 242 244 238;
+    --muted: 148 154 160;
+    --accent: 198 255 61;
+    --accent-fg: 13 17 5;
+    --accent-ink: 198 255 61;
+    --danger: 217 58 64;
+    --danger-fg: 255 255 255;
+    --danger-ink: 255 133 125;
+    --ring: 198 255 61;
+    --radius: 14px;
+  }
+
+  :root.light {
+    color-scheme: light;
+    --bg: 244 245 240;
+    --surface: 255 255 255;
+    --raised: 235 237 230;
+    --border: 218 221 212;
+    --fg: 13 15 11;
+    --muted: 90 96 88;
+    --accent: 190 250 45;
+    --accent-fg: 13 17 5;
+    /* Lime fails contrast as text on white, so accent-coloured text uses a deep green here. */
+    --accent-ink: 62 106 0;
+    --danger: 211 47 53;
+    --danger-fg: 255 255 255;
+    --danger-ink: 190 34 40;
+    --ring: 62 106 0;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+  }
+
+  ::selection {
+    @apply bg-accent text-accent-fg;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-bg;
+  }
+}
+
+@layer components {
+  .display {
+    @apply font-display uppercase italic leading-[0.9];
+    font-stretch: 62%;
+    font-weight: 850;
+    letter-spacing: -0.005em;
+  }
+
+  .stat {
+    @apply font-display tabular-nums leading-none;
+    font-stretch: 72%;
+    font-weight: 750;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-muted;
+  }
+}

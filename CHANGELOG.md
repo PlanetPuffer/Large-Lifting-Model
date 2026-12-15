@@ -14,6 +14,8 @@ All notable changes to this project are documented here. The format follows
 - Guest sign-in is rate limited to 10 requests per hour per IP.
 - `prune_guests` management command to delete guest accounts older than 24 hours.
 - API reference in `docs/api.md`.
+- New web app in `frontend/`: sign-in with the demo account or Google, a short onboarding flow, an editable profile with sign-out and account deletion, and a light and dark theme. Expired sessions refresh silently.
+- `web` service in Docker Compose that serves the app with nginx on `APP_PORT` (default 8080) and proxies `/api/` to the backend.
 
 ### Changed
 
@@ -31,3 +33,4 @@ All notable changes to this project are documented here. The format follows
 - django-allauth, dj-rest-auth, django-sslserver and django-extensions.
 - The ini config file and its template.
 - The old `workout` app, replaced by the new workouts API.
+- The compiled frontend bundle, replaced by the new web app source.
