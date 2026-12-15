@@ -16,9 +16,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    globalSetup: ["./src/test/timezone.ts"],
     setupFiles: ["./src/test/setup.ts"],
-    // A zone with daylight saving, so date tests cover clock changes on every machine.
-    env: { TZ: "America/Edmonton" },
     css: false,
   },
 });

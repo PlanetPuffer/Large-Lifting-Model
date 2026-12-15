@@ -15,6 +15,7 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 };
 Element.prototype.getBoundingClientRect = () => DOMRect.fromRect({ width: 600, height: 200 });
+window.scrollTo = () => {};
 
 afterEach(() => {
   cleanup();
