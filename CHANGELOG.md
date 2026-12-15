@@ -15,7 +15,7 @@ All notable changes to this project are documented here. The format follows
 - `prune_guests` management command to delete guest accounts older than 24 hours.
 - API reference in `docs/api.md`.
 - New web app in `frontend/`: sign-in with the demo account or Google, a short onboarding flow, an editable profile with sign-out and account deletion, and a light and dark theme. Expired sessions refresh silently.
-- `web` service in Docker Compose that serves the app with nginx on `APP_PORT` (default 8080) and proxies `/api/` to the backend.
+- `web` service in Docker Compose that serves the app with nginx on `127.0.0.1:APP_PORT` (default 8080) and proxies `/api/` to the backend.
 
 ### Changed
 

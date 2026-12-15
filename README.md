@@ -62,7 +62,11 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open http://localhost:8080 (set `APP_PORT` to change the port) and choose "Try the demo". nginx serves the web app and proxies `/api/` to the backend. To reach it from another host name or IP, add that host to `DJANGO_ALLOWED_HOSTS`.
+Open http://localhost:8080 (set `APP_PORT` to change the port) and choose "Try the demo". nginx serves the web app and proxies `/api/` to the backend.
+
+The app listens on localhost only, because demo mode signs tokens with a key that is public in this repository. To expose it on your network on purpose, set a real `DJANGO_SECRET_KEY`, change the `web` port in `docker-compose.yml` to `"${APP_PORT:-8080}:80"`, and add the host name or IP to `DJANGO_ALLOWED_HOSTS`.
+
+Demo sign-in is limited to 10 per hour per client IP. Behind Docker Desktop every local visitor reaches the API from the same IP, so they share that limit.
 
 For frontend development, keep the backend running and start Vite, which proxies `/api/` to `http://127.0.0.1:8000`:
 
