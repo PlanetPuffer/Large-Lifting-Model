@@ -106,6 +106,26 @@ describe("build", () => {
     await user.click(await screen.findByRole("button", { name: "Build workout" }));
 
     expect(screen.getByRole("heading", { name: "Building your workout" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Reading your profile…");
+    // One steady announcement; the rotating lines are for sighted users only.
+    expect(screen.getByRole("status")).toHaveTextContent(/^Building your workout$/);
+    expect(screen.getByText("Reading your profile…").closest("[aria-hidden='true']")).not.toBeNull();
+  });
+
+  it("stays where the user went if the workout lands after they left", async () => {
+    signIn();
+    let finish: (response: Response) => void = () => {};
+    mockFetch({
+      ...BASE,
+      "POST /api/workouts/": () => new Promise<Response>((resolve) => (finish = resolve)),
+    });
+    const { user, router } = renderApp("/build");
+
+    await user.click(await screen.findByRole("button", { name: "Build workout" }));
+    await user.click(screen.getAllByRole("link", { name: /History/ })[0]);
+    await screen.findByRole("heading", { name: "History" });
+
+    finish(json(WORKOUT, 201));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(router.state.location.pathname).toBe("/history");
   });
 });

@@ -69,7 +69,8 @@ export function CompareView({ before, after, pending, error, onKeep, onRevert }:
         </div>
       </section>
 
-      <Tabs defaultValue="after" className="grid gap-4">
+      {/* On phones, open where the news is: removed exercises only appear on the Before side. */}
+      <Tabs defaultValue={counts.removed > 0 ? "before" : "after"} className="grid gap-4">
         <TabsList className="w-full md:hidden">
           <TabsTrigger value="before" className="flex-1 justify-center">
             Before · {name(before)}

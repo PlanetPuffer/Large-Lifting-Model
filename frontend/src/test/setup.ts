@@ -1,6 +1,9 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
+
+// Pages are lazy routes; on a cold run the first import in a file can outlast the 1 s default.
+configure({ asyncUtilTimeout: 3000 });
 
 // jsdom has no layout or ResizeObserver; Recharts needs both to draw, so give every element a fixed size.
 globalThis.ResizeObserver ??= class {

@@ -21,7 +21,7 @@ import { requestMeta } from "@/lib/request";
 import type { WorkoutRequest } from "@/lib/types";
 import { useDocumentTitle } from "@/lib/useDocumentTitle";
 import { CoachWorking } from "@/features/workout/CoachWorking";
-import { cleanRequest, defaultRequest, type RequestErrors } from "./request";
+import { LENGTH, cleanRequest, defaultRequest, readPrefill, type RequestErrors } from "./request";
 
 const LENGTH_PRESETS = [20, 30, 45, 60, 90];
 const FOCUS_AREAS = ["Full body", "Upper body", "Lower body", "Core", "Arms"];
@@ -37,8 +37,9 @@ const BUILDING = [
 export default function BuildPage() {
   useDocumentTitle("Build");
   const { data: profile } = useProfile();
-  const prefill = (useLocation().state as { request?: WorkoutRequest } | null)?.request ?? null;
+  const location = useLocation();
   const navigate = useNavigate();
+  const [prefill] = useState(() => readPrefill((location.state as { request?: unknown } | null)?.request));
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<WorkoutRequest>(() => ({ ...defaultRequest(profile), ...prefill }));
   const [errors, setErrors] = useState<RequestErrors>({});
@@ -46,12 +47,16 @@ export default function BuildPage() {
   const formRef = useRef<HTMLFormElement>(null);
   const failureRef = useRef<HTMLDivElement>(null);
 
+  // The prefill is read once; clearing it from history means back and forward land on a plain form.
+  useEffect(() => {
+    if (location.state) navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate]);
+
   const build = useMutation({
     mutationFn: endpoints.createWorkout,
     onSuccess: (workout) => {
       storeWorkout(queryClient, workout);
       void queryClient.invalidateQueries({ queryKey: queryKeys.recommendation });
-      navigate(`/workouts/${workout.id}`);
     },
     onError: (error) => {
       const fields = (error instanceof ApiError ? error.fields : {}) as RequestErrors;
@@ -72,7 +77,9 @@ export default function BuildPage() {
   function submit(event?: FormEvent) {
     event?.preventDefault();
     window.scrollTo({ top: 0 });
-    build.mutate(cleanRequest(draft));
+    // Opening the new workout is a mutate() callback so it is skipped if the user has moved on;
+    // the workout is still saved and shows up in Today and History.
+    build.mutate(cleanRequest(draft), { onSuccess: (workout) => navigate(`/workouts/${workout.id}`) });
   }
 
   function change(patch: Partial<WorkoutRequest>) {
@@ -89,7 +96,7 @@ export default function BuildPage() {
       <div className="grid gap-10">
         <PageHeader eyebrow="New workout" title="Building your workout" />
         <MetaLine items={requestMeta(draft)} className="-mt-6" />
-        <CoachWorking messages={BUILDING} />
+        <CoachWorking status="Building your workout" messages={BUILDING} />
       </div>
     );
   }
@@ -307,7 +314,7 @@ function SummaryRow({ label, value }: { label: string; value: string | null }) {
 type LengthFieldProps = { value: number; onChange: (value: number) => void; error?: string };
 
 function LengthField({ value, onChange, error }: LengthFieldProps) {
-  const fill = ((value - 10) / 110) * 100;
+  const fill = ((value - LENGTH.min) / (LENGTH.max - LENGTH.min)) * 100;
   return (
     <div className="grid gap-4">
       <div className="flex items-end justify-between gap-4">
@@ -322,9 +329,9 @@ function LengthField({ value, onChange, error }: LengthFieldProps) {
       <input
         id="length_minutes"
         type="range"
-        min={10}
-        max={120}
-        step={5}
+        min={LENGTH.min}
+        max={LENGTH.max}
+        step={LENGTH.step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
         aria-valuetext={`${value} minutes`}

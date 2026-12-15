@@ -76,6 +76,7 @@ def test_guest_seed_includes_one_adjusted_workout(client, demo):
     workout = adjusted[0]
     assert workout.selected_version == 1
     assert workout.versions[1]["change_request"] == "no jumping"
+    assert [v["based_on"] for v in workout.versions] == [None, 0]
     before = {e["name"] for e in workout.versions[0]["exercises"]}
     after = {e["name"] for e in workout.versions[1]["exercises"]}
     assert before != after

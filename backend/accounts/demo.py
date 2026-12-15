@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from workouts.coach import DemoCoach
 from workouts.models import Workout
+from workouts.services import version_entry
 
 from . import services
 from .models import Experience, WorkoutType
@@ -47,17 +48,6 @@ def _request(wtype, difficulty, minutes, area, equipment, include=""):
     }
 
 
-def _version(draft, index, created, change_request=None):
-    return {
-        "index": index,
-        "title": draft.title,
-        "summary": draft.summary,
-        "exercises": [e.model_dump() for e in draft.exercises],
-        "change_request": change_request,
-        "created": created.isoformat(),
-    }
-
-
 def _seed(user, profile):
     coach = DemoCoach()
     now = timezone.now()
@@ -67,10 +57,18 @@ def _seed(user, profile):
         include = ADJUSTED_INCLUDE if change else ""
         request = _request(wtype, difficulty, minutes, area, equipment, include)
         draft = coach.generate(profile, request, [])
-        versions = [_version(draft, 0, created)]
+        versions = [version_entry(draft, 0, created=created)]
         if change:
             adjusted = coach.adjust(profile, request, versions, change)
-            versions.append(_version(adjusted, 1, created + timedelta(minutes=2), change))
+            versions.append(
+                version_entry(
+                    adjusted,
+                    1,
+                    based_on=0,
+                    change_request=change,
+                    created=created + timedelta(minutes=2),
+                )
+            )
         Workout.objects.create(
             user=user,
             created=created,

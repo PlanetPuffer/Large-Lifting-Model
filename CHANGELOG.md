@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - AI workout coach: `POST /api/workouts/` builds a workout and `POST /api/workouts/{id}/adjust/` appends a revised version. Workouts can be listed, rated, completed, switched between versions and deleted.
+- Each workout version records `based_on`, the version it was rewritten from. Adjusting gives the coach only the selected version's lineage, so going back and rewriting again ignores the abandoned branch.
 - `GET /api/recommendation/` suggests today's workout from recent history, cached per UTC day, with a starter suggestion for users who have no workouts yet.
 - `GeminiCoach` using Google Gemini structured output, validated strictly with one retry. Coach failures return `502` with a readable message and store nothing.
 - Keyless demo mode: a deterministic `DemoCoach` and `POST /api/auth/guest/`, which signs in a seeded guest account.

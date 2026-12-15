@@ -28,3 +28,10 @@ it("pairs a repeated exercise with its next unused twin", () => {
   const after = { ...V1, exercises: [twice(3), twice(2)] };
   expect(changes(diffVersions(before, after).sections[0].after)).toEqual(["Push-Up: same", "Push-Up: changed"]);
 });
+
+it("counts a rewritten cue as a change", () => {
+  const recued = { ...V1, exercises: V1.exercises.map((exercise, index) => (index === 1 ? { ...exercise, cue: "Land softly." } : exercise)) };
+  const { counts, sections } = diffVersions(V1, recued);
+  expect(counts).toEqual({ added: 0, removed: 0, changed: 1 });
+  expect(sections[1].after[0]).toMatchObject({ change: "changed", was: V1.exercises[1] });
+});

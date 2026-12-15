@@ -23,8 +23,11 @@ function serve(initial: Workout) {
       return json(workout);
     },
     [`POST /api/workouts/${initial.id}/adjust/`]: (init) => {
-      sent.push(bodyOf(init));
-      workout = { ...workout, versions: [V1, V2], selected_version: 1 };
+      const { change_request } = bodyOf(init);
+      sent.push({ change_request });
+      const index = workout.versions.length;
+      const rewrite = { ...V2, index, change_request, based_on: workout.selected_version };
+      workout = { ...workout, versions: [...workout.versions, rewrite], selected_version: index };
       return json(workout);
     },
     [`DELETE /api/workouts/${initial.id}/`]: () => noContent(),
@@ -49,7 +52,7 @@ describe("workout page", () => {
   it("rewrites the workout, compares the versions and goes back", async () => {
     signIn();
     const { sent } = serve(WORKOUT);
-    const { user, router } = renderApp("/workouts/42");
+    const { user } = renderApp("/workouts/42");
 
     await user.click(await screen.findByRole("button", { name: "No jumping" }));
     expect(screen.getByLabelText("What should change?")).toHaveValue("No jumping");
@@ -57,10 +60,11 @@ describe("workout page", () => {
 
     const compare = await screen.findByRole("region", { name: "“No jumping”" });
     expect(sent).toEqual([{ change_request: "No jumping" }]);
-    expect(router.state.location.search).toBe("?compare=0");
     expect(within(compare).getByText("v2")).toBeInTheDocument();
     expect(within(compare).getByText(/Rewritten from v1/)).toBeInTheDocument();
 
+    // Something was removed, so phones open on the Before tab.
+    expect(screen.getByRole("tab", { name: "Before · v1" })).toHaveAttribute("aria-selected", "true");
     const before = screen.getByRole("tabpanel", { name: "Before · v1" });
     const after = screen.getByRole("tabpanel", { name: "After · v2" });
     expect(rowOf(before, "Jump Squat")).toHaveTextContent("Removed");
@@ -75,19 +79,80 @@ describe("workout page", () => {
     expect(sent.at(-1)).toEqual({ selected_version: 0 });
     expect(screen.queryByRole("region", { name: "“No jumping”" })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Version")).toHaveValue("0");
-    expect(router.state.location.search).toBe("");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
-  it("keeps the new version and can compare it again later", async () => {
+  it("compares a rewrite with the version it was made from, not the one before it", async () => {
     signIn();
-    serve({ ...WORKOUT, versions: [V1, V2], selected_version: 1 });
-    const { user } = renderApp("/workouts/42?compare=0");
+    const { sent } = serve({ ...WORKOUT, versions: [V1, V2], selected_version: 1 });
+    const { user } = renderApp("/workouts/42");
 
-    await user.click(await screen.findByRole("button", { name: "Keep new" }));
-    expect(screen.getByRole("heading", { level: 1, name: "Low-Impact HIIT" })).toBeInTheDocument();
+    await user.selectOptions(await screen.findByLabelText("Version"), "0");
+    await waitFor(() => expect(sent).toEqual([{ selected_version: 0 }]));
+    await user.type(screen.getByLabelText("What should change?"), "Harder");
+    await user.click(screen.getByRole("button", { name: "Rewrite" }));
 
-    await user.click(screen.getByRole("button", { name: "Compare" }));
-    expect(screen.getByRole("region", { name: "“No jumping”" })).toBeInTheDocument();
+    const compare = await screen.findByRole("region", { name: "“Harder”" });
+    expect(within(compare).getByText(/Rewritten from v1/)).toBeInTheDocument();
+    await user.click(within(compare).getByRole("button", { name: "Keep new" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+
+    // The same holds when the comparison is opened later from the version picker.
+    await user.selectOptions(screen.getByLabelText("Version"), "1");
+    await waitFor(() => expect(screen.getByLabelText("Version")).toHaveValue("1"));
+    await user.selectOptions(screen.getByLabelText("Version"), "2");
+    await user.click(await screen.findByRole("button", { name: "Compare" }));
+    expect(screen.getByText(/Rewritten from v1/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go back to v1" })).toBeInTheDocument();
+  });
+
+  it("offers no comparison when a rewrite's parent wasn't recorded", async () => {
+    signIn();
+    serve({ ...WORKOUT, versions: [V1, { ...V2, based_on: null }], selected_version: 1 });
+    renderApp("/workouts/42");
+
+    expect(await screen.findByLabelText("Version")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Compare" })).not.toBeInTheDocument();
+  });
+
+  it("opens on the After tab and notes cue changes when nothing was removed", async () => {
+    signIn();
+    const cued = { ...V1, index: 1, based_on: 0, change_request: "Go easy on my shoulder" };
+    cued.exercises = V1.exercises.map((exercise) =>
+      exercise.name === "Push-Up" ? { ...exercise, cue: "Hands a little wider, elbows tucked." } : exercise,
+    );
+    serve({ ...WORKOUT, versions: [V1, cued], selected_version: 1 });
+    const { user } = renderApp("/workouts/42");
+
+    await user.click(await screen.findByRole("button", { name: "Compare" }));
+
+    expect(screen.getByRole("tab", { name: "After · v2" })).toHaveAttribute("aria-selected", "true");
+    const after = screen.getByRole("tabpanel", { name: "After · v2" });
+    expect(rowOf(after, "Push-Up")).toHaveTextContent("Changed");
+    expect(rowOf(after, "Push-Up")).toHaveTextContent("New cue");
+    expect(rowOf(after, "Push-Up")).not.toHaveTextContent("Was");
+  });
+
+  it("stays where the user went if a rewrite lands after they left", async () => {
+    signIn();
+    let finish: (response: Response) => void = () => {};
+    mockFetch({
+      "GET /api/me/": () => json(PROFILE),
+      "GET /api/workouts/": () => json([]),
+      "GET /api/workouts/42/": () => json(WORKOUT),
+      "POST /api/workouts/42/adjust/": () => new Promise<Response>((resolve) => (finish = resolve)),
+    });
+    const { user, router } = renderApp("/workouts/42");
+
+    await user.click(await screen.findByRole("button", { name: "Shorter" }));
+    await user.click(screen.getByRole("button", { name: "Rewrite" }));
+    await user.click(screen.getAllByRole("link", { name: "History" })[0]);
+    await screen.findByRole("heading", { name: "History" });
+
+    finish(json({ ...WORKOUT, versions: [V1, V2], selected_version: 1 }));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(router.state.location.pathname).toBe("/history");
+    expect(router.state.location.search).toBe("");
   });
 
   it("logs the workout and can undo it", async () => {
@@ -115,6 +180,7 @@ describe("workout page", () => {
     expect(await screen.findByText("Workout logged")).toBeInTheDocument();
     expect(sent).toEqual([{ completed: true, rating: 4, actual_minutes: 34, comments: "Lungs on fire" }]);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
     const log = screen.getByRole("region", { name: "Your log" });
     expect(within(log).getByText("34")).toBeInTheDocument();
     expect(within(log).getByRole("img", { name: "Rated 4 out of 5" })).toBeInTheDocument();
@@ -124,6 +190,25 @@ describe("workout page", () => {
     expect(await screen.findByText("Marked as not done")).toBeInTheDocument();
     expect(sent.at(-1)).toEqual({ completed: false });
     expect(screen.getByRole("button", { name: "Log workout" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+  });
+
+  it("clears a rating from the keyboard", async () => {
+    signIn();
+    const { sent } = serve({ ...WORKOUT, completed_at: "2026-12-06T11:00:00Z", rating: 3, actual_minutes: 30 });
+    const { user } = renderApp("/workouts/42");
+
+    await user.click(await screen.findByRole("button", { name: "Edit log" }));
+    const dialog = screen.getByRole("dialog", { name: "Edit your log" });
+    expect(within(dialog).getByRole("radio", { name: "3 stars" })).toBeChecked();
+
+    within(dialog).getByRole("button", { name: "Clear rating" }).focus();
+    await user.keyboard("{Enter}");
+    expect(within(dialog).getByRole("radio", { name: "1 star" })).toHaveFocus();
+    expect(within(dialog).queryByRole("radio", { checked: true })).not.toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(sent).toEqual([{ completed: true, rating: null, actual_minutes: 30, comments: "" }]));
   });
 
   it("deletes after confirming", async () => {

@@ -15,7 +15,8 @@ Equipment      "full_gym" | "dumbbells" | "bodyweight" | "home_basic"
 Exercise       {name, section: "warmup" | "main" | "cooldown", sets: number | null,
                 reps: string | null, duration_seconds: number | null,
                 rest_seconds: number | null, cue}
-Version        {index, title, summary, exercises: Exercise[], change_request: string | null, created}
+Version        {index, title, summary, exercises: Exercise[], change_request: string | null,
+                based_on: number | null, created}
 WorkoutRequest {length_minutes: 10..120, difficulty, workout_type, target_area (may be ""),
                 equipment, include, exclude, notes}
 Workout        {id, created, request: WorkoutRequest, versions: Version[], selected_version,
@@ -27,7 +28,7 @@ Recommendation {date: "YYYY-MM-DD", kind: "starter" | "personal", headline, reas
                 request: WorkoutRequest}
 ```
 
-`target_area`, `include`, `exclude` and `notes` are optional on input and default to `""`. `WorkoutSummary.title` is the title of the selected version.
+`target_area`, `include`, `exclude` and `notes` are optional on input and default to `""`. `WorkoutSummary.title` is the title of the selected version. `Version.based_on` is the index of the version a rewrite was made from (the one selected when it was requested); it is `null` for the original and for rewrites stored before parents were recorded.
 
 ## Endpoints
 
@@ -43,7 +44,7 @@ Recommendation {date: "YYYY-MM-DD", kind: "starter" | "personal", headline, reas
 | GET | `/api/workouts/` | yes | WorkoutSummary[], newest first |
 | POST | `/api/workouts/` | yes | WorkoutRequest returns 201 with a Workout holding version 0 |
 | GET, PATCH, DELETE | `/api/workouts/{id}/` | yes | Workout. DELETE returns 204 |
-| POST | `/api/workouts/{id}/adjust/` | yes | `{change_request: 1..500 characters}` returns 201 with the Workout; the new version is appended and selected |
+| POST | `/api/workouts/{id}/adjust/` | yes | `{change_request: 1..500 characters}` returns 201 with the Workout; the new version is appended and selected, and `based_on` the version that was selected. The coach sees only that version's lineage, not other rewrites |
 | GET | `/api/recommendation/` | yes | Recommendation |
 
 ### PATCH `/api/workouts/{id}/`

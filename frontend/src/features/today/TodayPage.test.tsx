@@ -25,6 +25,14 @@ describe("today", () => {
     expect(screen.getByRole("radio", { name: "Hard" })).toBeChecked();
     expect(screen.getByRole("textbox", { name: /^Focus/ })).toHaveValue("lower body");
     expect(screen.getByRole("radio", { name: /Full gym/ })).toBeChecked();
+
+    // Coming back to Build through history shows the plain form, not the old pick.
+    await user.click(screen.getAllByRole("link", { name: /History/ })[0]);
+    await screen.findByRole("heading", { name: "History" });
+    await router.navigate(-1);
+    expect(await screen.findByRole("heading", { name: "Build" })).toBeInTheDocument();
+    expect(screen.queryByText(/Filled in from today's pick/)).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /^Focus/ })).toHaveValue("");
   });
 
   it("offers a first workout to someone with no history", async () => {

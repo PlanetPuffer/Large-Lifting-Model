@@ -70,7 +70,7 @@ function ExerciseRow({ row, number }: { row: Row; number: number }) {
           )}
         </p>
         {exercise.cue && <p className="mt-1 text-[13px] leading-snug text-muted">{exercise.cue}</p>}
-        {was && <p className="mt-1.5 text-xs font-medium text-warn-ink">Was {describe(was)}</p>}
+        {was && <p className="mt-1.5 text-xs font-medium text-warn-ink">{changeNote(was, exercise)}</p>}
       </div>
       <div className="text-right">
         <DoseView dose={doseOf(exercise)} />
@@ -98,6 +98,12 @@ function DoseView({ dose }: { dose: Dose }) {
       {dose.note && <p className="mt-0.5 whitespace-nowrap text-xs text-muted">{dose.note}</p>}
     </>
   );
+}
+
+/** "Was 3×10, rest 1:00", "New cue", or both: what changed since the version before. */
+function changeNote(was: Exercise, now: Exercise) {
+  const before = describe(was);
+  return [before !== describe(now) && `Was ${before}`, was.cue !== now.cue && "New cue"].filter(Boolean).join(" · ");
 }
 
 /** "3×10 each side, rest 75s", for the line that says what a changed exercise used to be. */

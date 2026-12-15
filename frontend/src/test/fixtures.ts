@@ -63,6 +63,7 @@ export const V1: Version = {
   title: "Full-Body HIIT",
   summary: "All-out intervals with short recoveries.",
   change_request: null,
+  based_on: null,
   created: "2026-12-06T10:00:00Z",
   exercises: [
     exercise("Arm Circles", "warmup", { sets: 1, rest_seconds: null, duration_seconds: 30 }),
@@ -78,6 +79,7 @@ export const V2: Version = {
   title: "Low-Impact HIIT",
   summary: "Swapped the jumps for low-impact moves.",
   change_request: "No jumping",
+  based_on: 0,
   created: "2026-12-06T10:02:00Z",
   exercises: [
     V1.exercises[0],

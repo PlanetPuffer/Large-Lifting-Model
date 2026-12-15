@@ -11,6 +11,27 @@ function serve(workouts: ReturnType<typeof summary>[]) {
 }
 
 describe("history", () => {
+  it("files workouts under the month they were done, newest first", async () => {
+    signIn();
+    const local = (month: number, day: number) => new Date(2026, month, day, 18).toISOString();
+    serve([
+      // Newest created first, as the API lists them; the last one was built in November but done in December.
+      summary({ id: 3, title: "Rest Day Walk", created: local(11, 3), completed_at: null }),
+      summary({ id: 1, title: "Early Run", created: local(10, 30), completed_at: local(10, 30) }),
+      summary({ id: 2, title: "Late Logged Lift", created: local(10, 28), completed_at: local(11, 5) }),
+    ]);
+    renderApp("/history");
+
+    const timeline = await screen.findByRole("region", { name: "All workouts" });
+    const months = within(timeline).getAllByRole("heading", { level: 3 });
+    expect(months.map((month) => month.textContent)).toEqual(["December 2026", "November 2026"]);
+    expect(within(timeline).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "/workouts/2",
+      "/workouts/3",
+      "/workouts/1",
+    ]);
+  });
+
   it("invites a first workout when there's nothing yet", async () => {
     signIn();
     serve([]);

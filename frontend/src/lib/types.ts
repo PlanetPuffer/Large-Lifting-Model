@@ -50,6 +50,8 @@ export type Version = {
   summary: string;
   exercises: Exercise[];
   change_request: string | null;
+  /** The version this one was rewritten from; null for the original or when it wasn't recorded. */
+  based_on: number | null;
   created: string;
 };
 

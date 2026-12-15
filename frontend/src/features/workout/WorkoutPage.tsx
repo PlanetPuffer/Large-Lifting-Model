@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, CircleCheck, GitCompareArrows, Pencil, Trash2, Undo2 } from "lucide-react";
-import { useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { MetaLine } from "@/components/MetaLine";
 import { Stars } from "@/components/Stars";
@@ -62,22 +62,20 @@ function WorkoutLoader({ id }: { id: number }) {
 function WorkoutView({ workout }: { workout: Workout }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [comparing, setComparing] = useState(false);
   const [logging, setLogging] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const loggedRef = useRef(false);
 
   const version = workout.versions[workout.selected_version];
   useDocumentTitle(version.title);
 
-  const compareParam = searchParams.get("compare");
-  const compareFrom = compareParam === null ? null : Number(compareParam);
-  const comparing =
-    compareFrom !== null && Number.isInteger(compareFrom) && compareFrom !== workout.selected_version
-      ? workout.versions[compareFrom]
-      : undefined;
+  const parent = version.based_on === null ? undefined : workout.versions[version.based_on];
+  const before = comparing ? parent : undefined;
 
-  const compareWith = (index: number | null) =>
-    setSearchParams(index === null ? {} : { compare: String(index) }, { replace: true });
+  // The control that had focus is often gone after these actions, so hand focus to the page title.
+  const focusTitle = () => titleRef.current?.focus();
 
   const update = useMutation({
     mutationFn: (change: WorkoutUpdate) => endpoints.updateWorkout(workout.id, change),
@@ -85,11 +83,10 @@ function WorkoutView({ workout }: { workout: Workout }) {
   });
 
   const adjust = useMutation({
-    mutationFn: ({ text }: { text: string; from: number }) => endpoints.adjustWorkout(workout.id, text),
-    onSuccess: (updated, { from }) => {
+    mutationFn: (text: string) => endpoints.adjustWorkout(workout.id, text),
+    onSuccess: (updated) => {
       storeWorkout(queryClient, updated);
       void queryClient.invalidateQueries({ queryKey: queryKeys.recommendation });
-      compareWith(from);
     },
   });
 
@@ -106,14 +103,36 @@ function WorkoutView({ workout }: { workout: Workout }) {
   });
 
   function selectVersion(index: number) {
-    update.mutate({ selected_version: index }, { onSuccess: () => compareWith(null) });
+    update.mutate({ selected_version: index }, { onSuccess: () => setComparing(false) });
+  }
+
+  function revert(index: number) {
+    update.mutate(
+      { selected_version: index },
+      {
+        onSuccess: () => {
+          setComparing(false);
+          focusTitle();
+        },
+      },
+    );
+  }
+
+  function keepNew() {
+    setComparing(false);
+    focusTitle();
   }
 
   function saveLog(change: WorkoutUpdate) {
     update.mutate(change, {
       onSuccess: () => {
-        setLogging(false);
         toast({ title: change.completed ? "Workout logged" : "Marked as not done" });
+        if (logging) {
+          loggedRef.current = true;
+          setLogging(false);
+        } else {
+          focusTitle();
+        }
       },
     });
   }
@@ -144,7 +163,9 @@ function WorkoutView({ workout }: { workout: Workout }) {
           </Button>
         </div>
         <MetaLine items={[relativeDay(workout.created), ...requestMeta(workout.request)]} />
-        <h1 className="display text-5xl sm:text-6xl">{version.title}</h1>
+        <h1 ref={titleRef} tabIndex={-1} className="display text-5xl outline-none focus-visible:ring-0 focus-visible:ring-offset-0 sm:text-6xl">
+          {version.title}
+        </h1>
         <p className="max-w-2xl text-[15px] leading-relaxed text-muted">{version.summary}</p>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -177,8 +198,8 @@ function WorkoutView({ workout }: { workout: Workout }) {
                   </option>
                 ))}
               </Select>
-              {!comparing && workout.selected_version > 0 && (
-                <Button variant="secondary" onClick={() => compareWith(workout.selected_version - 1)}>
+              {!before && parent && (
+                <Button variant="secondary" onClick={() => setComparing(true)}>
                   <GitCompareArrows aria-hidden="true" />
                   Compare
                 </Button>
@@ -186,26 +207,30 @@ function WorkoutView({ workout }: { workout: Workout }) {
             </div>
           )}
         </div>
-        {updateError && !logging && !comparing && (
+        {updateError && !logging && !before && (
           <p role="alert" className="text-sm font-medium text-danger-ink">
             {updateError}
           </p>
         )}
       </div>
 
-      {comparing ? (
+      {before ? (
         <CompareView
-          before={comparing}
+          before={before}
           after={version}
           pending={update.isPending}
           error={updateError}
-          onKeep={() => compareWith(null)}
-          onRevert={() => selectVersion(comparing.index)}
+          onKeep={keepNew}
+          onRevert={() => revert(before.index)}
         />
       ) : (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
           <div className="grid gap-4">
-            {adjust.isPending ? <CoachWorking messages={ADJUSTING} /> : <ExerciseSections exercises={version.exercises} />}
+            {adjust.isPending ? (
+              <CoachWorking status="Rewriting your workout" messages={ADJUSTING} />
+            ) : (
+              <ExerciseSections exercises={version.exercises} />
+            )}
           </div>
           <aside className="grid gap-6 lg:sticky lg:top-8">
             {done && (
@@ -219,7 +244,8 @@ function WorkoutView({ workout }: { workout: Workout }) {
             <AdjustPanel
               pending={adjust.isPending}
               error={adjust.error?.message ?? null}
-              onSubmit={(text) => adjust.mutate({ text, from: workout.selected_version })}
+              // A mutate() callback, so a rewrite that lands after the user has left doesn't pull them back.
+              onSubmit={(text) => adjust.mutate(text, { onSuccess: () => setComparing(true) })}
             />
           </aside>
         </div>
@@ -235,6 +261,12 @@ function WorkoutView({ workout }: { workout: Workout }) {
         pending={update.isPending}
         error={logging ? update.error : null}
         onSave={saveLog}
+        onCloseAutoFocus={(event) => {
+          if (!loggedRef.current) return;
+          loggedRef.current = false;
+          event.preventDefault();
+          focusTitle();
+        }}
       />
 
       <ConfirmDialog

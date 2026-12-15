@@ -24,11 +24,14 @@ export function Timeline({ workouts }: { workouts: WorkoutSummary[] }) {
   const [status, setStatus] = useState<Status>("all");
 
   const types = WORKOUT_TYPES.filter((option) => workouts.some((workout) => workout.workout_type === option.value));
-  const shown = workouts.filter(
-    (workout) =>
-      (type === "all" || workout.workout_type === type) &&
-      (status === "all" || (status === "done") === (workout.completed_at !== null)),
-  );
+  // The API lists by creation; the timeline goes by the day a workout was done, so re-sort before grouping by month.
+  const shown = workouts
+    .filter(
+      (workout) =>
+        (type === "all" || workout.workout_type === type) &&
+        (status === "all" || (status === "done") === (workout.completed_at !== null)),
+    )
+    .sort((a, b) => dateOf(b).getTime() - dateOf(a).getTime());
 
   const months: { label: string; workouts: WorkoutSummary[] }[] = [];
   for (const workout of shown) {

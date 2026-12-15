@@ -81,3 +81,34 @@ describe("thisWeek", () => {
     expect(days.findIndex((day) => day.today)).toBe(1);
   });
 });
+
+describe("week boundaries", () => {
+  it("puts Sunday 23:59 and Monday 00:00 in different weeks", () => {
+    const sunday = new Date(2026, 11, 13, 23, 59).toISOString();
+    const monday = new Date(2026, 11, 14, 0, 0).toISOString();
+    const weeks = weeklyTotals([summary({ completed_at: sunday }), summary({ completed_at: monday })], NOW);
+    expect(weeks.map((week) => week.count).slice(-2)).toEqual([1, 1]);
+  });
+
+  it("keeps weeks a calendar week apart across a daylight saving change", () => {
+    // Clocks went back on Sunday 1 November 2026 in this zone, so that week is 169 hours long.
+    expect(new Date(2026, 10, 2).getTimezoneOffset()).not.toBe(new Date(2026, 9, 26).getTimezoneOffset());
+    const weeks = weeklyTotals(
+      [
+        summary({ completed_at: new Date(2026, 10, 1, 23, 30).toISOString() }),
+        summary({ completed_at: new Date(2026, 10, 2, 0, 30).toISOString() }),
+      ],
+      new Date(2026, 10, 4, 12),
+    );
+    expect(weeks.every((week) => week.start.getDay() === 1 && week.start.getHours() === 0)).toBe(true);
+    expect(weeks.at(-2)!.start).toEqual(new Date(2026, 9, 26));
+    expect(weeks.at(-1)!.start).toEqual(new Date(2026, 10, 2));
+    expect(weeks.map((week) => week.count).slice(-2)).toEqual([1, 1]);
+  });
+
+  it("counts a streak across the spring change", () => {
+    // Clocks went forward on Sunday 8 March 2026.
+    const done = [new Date(2026, 2, 9, 7), new Date(2026, 2, 4, 7)].map((date) => summary({ completed_at: date.toISOString() }));
+    expect(weekStreak(done, new Date(2026, 2, 10, 12))).toBe(2);
+  });
+});

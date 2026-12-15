@@ -5,10 +5,11 @@ export type Row = { exercise: Exercise; change: Change; was?: Exercise };
 export type SectionDiff = { section: Section; before: Row[]; after: Row[] };
 
 const SECTION_ORDER: Section[] = ["warmup", "main", "cooldown"];
-const DOSE: (keyof Exercise)[] = ["sets", "reps", "duration_seconds", "rest_seconds"];
+// A renamed exercise reads as one removed and one added: names are the only identity rewrites keep.
+const COMPARED: (keyof Exercise)[] = ["sets", "reps", "duration_seconds", "rest_seconds", "cue"];
 
 const keyOf = (exercise: Exercise) => exercise.name.trim().toLowerCase();
-const differs = (a: Exercise, b: Exercise) => DOSE.some((field) => a[field] !== b[field]);
+const differs = (a: Exercise, b: Exercise) => COMPARED.some((field) => a[field] !== b[field]);
 
 /** Pairs exercises by name within each section; a repeated name pairs with its next unused twin. */
 function pair(from: Exercise[], to: Exercise[]) {

@@ -1,5 +1,5 @@
 import { Star } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Field } from "@/components/Field";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -16,12 +16,13 @@ type LogDialogProps = {
   pending: boolean;
   error: Error | null;
   onSave: (update: WorkoutUpdate) => void;
+  onCloseAutoFocus?: (event: Event) => void;
 };
 
-export function LogDialog({ workout, open, onOpenChange, pending, error, onSave }: LogDialogProps) {
+export function LogDialog({ workout, open, onOpenChange, pending, error, onSave, onCloseAutoFocus }: LogDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
         {/* Remounting per opening starts the form from the saved log each time. */}
         {open && <LogForm workout={workout} pending={pending} error={error} onSave={onSave} onCancel={() => onOpenChange(false)} />}
       </DialogContent>
@@ -29,7 +30,7 @@ export function LogDialog({ workout, open, onOpenChange, pending, error, onSave 
   );
 }
 
-type LogFormProps = Omit<LogDialogProps, "open" | "onOpenChange"> & { onCancel: () => void };
+type LogFormProps = Omit<LogDialogProps, "open" | "onOpenChange" | "onCloseAutoFocus"> & { onCancel: () => void };
 
 function LogForm({ workout, pending, error, onSave, onCancel }: LogFormProps) {
   const [rating, setRating] = useState<number | null>(workout.rating);
@@ -108,6 +109,7 @@ const RATING_WORDS = ["Rough", "Meh", "Solid", "Great", "Crushed it"];
 
 function RatingInput({ value, onChange, error }: { value: number | null; onChange: (value: number | null) => void; error?: string }) {
   const [hover, setHover] = useState<number | null>(null);
+  const firstStar = useRef<HTMLInputElement>(null);
   const shown = hover ?? value ?? 0;
   return (
     <fieldset className="grid gap-2">
@@ -123,6 +125,7 @@ function RatingInput({ value, onChange, error }: { value: number | null; onChang
               className="cursor-pointer rounded-md p-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
             >
               <input
+                ref={star === 1 ? firstStar : undefined}
                 type="radio"
                 name="rating"
                 value={star}
@@ -148,6 +151,22 @@ function RatingInput({ value, onChange, error }: { value: number | null; onChang
         <span className="text-sm font-medium text-muted" aria-hidden="true">
           {shown ? RATING_WORDS[shown - 1] : ""}
         </span>
+        {value !== null && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="ml-auto text-muted"
+            onClick={() => {
+              onChange(null);
+              // The button disappears once there's nothing to clear, so keep focus in the rating.
+              firstStar.current?.focus();
+            }}
+          >
+            Clear
+            <span className="sr-only"> rating</span>
+          </Button>
+        )}
       </div>
       {error && (
         <p role="alert" className="text-[13px] font-medium text-danger-ink">
