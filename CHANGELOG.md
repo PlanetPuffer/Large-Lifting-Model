@@ -5,32 +5,34 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
+A full rebuild of the ENSF 607/608 course project as an app you can run with one command.
+
 ### Added
 
-- AI workout coach: `POST /api/workouts/` builds a workout and `POST /api/workouts/{id}/adjust/` appends a revised version. Workouts can be listed, rated, completed, switched between versions and deleted.
+- AI workout coach. `POST /api/workouts/` builds a workout and `POST /api/workouts/{id}/adjust/` appends a revised version. Workouts can be listed, rated, completed, switched between versions and deleted.
 - Each workout version records `based_on`, the version it was rewritten from. Adjusting gives the coach only the selected version's lineage, so going back and rewriting again ignores the abandoned branch.
+- `GeminiCoach`, which uses Google Gemini structured output and validates the reply strictly with one retry. A coach failure returns `502` with a readable message and stores nothing.
+- Keyless demo mode: a deterministic `DemoCoach` and `POST /api/auth/guest/`, which signs in a seeded guest account. Guest sign-in is rate limited per IP (`GUEST_THROTTLE_RATE`, default `10/hour`), and the `prune_guests` management command deletes guest accounts older than 24 hours.
 - `GET /api/recommendation/` suggests today's workout from recent history, cached per UTC day, with a starter suggestion for users who have no workouts yet.
-- `GeminiCoach` using Google Gemini structured output, validated strictly with one retry. Coach failures return `502` with a readable message and store nothing.
-- Keyless demo mode: a deterministic `DemoCoach` and `POST /api/auth/guest/`, which signs in a seeded guest account.
-- Guest sign-in is rate limited to 10 requests per hour per IP.
-- `prune_guests` management command to delete guest accounts older than 24 hours.
-- API reference in `docs/api.md`.
-- New web app in `frontend/`: sign-in with the demo account or Google, a short onboarding flow, an editable profile with sign-out and account deletion, and a light and dark theme. Expired sessions refresh silently.
+- New web app in `frontend/`:
+  - Sign-in with the demo account or Google, a short onboarding flow, an editable profile with sign-out and account deletion, and a light and dark theme. Expired sessions refresh silently.
+  - Today screen with the day's recommended workout, a one-tap "Build this workout", this week's progress and streak, and recent workouts.
+  - Build screen for choosing type, difficulty, length, equipment and focus, with optional exercises to include or skip and notes for the coach. A coach failure keeps the form and offers a retry.
+  - Workout page with exercises by section, rewrites from free text or quick chips, a side-by-side comparison of the new and previous versions (tabs on phones), a version picker, logging with rating, time taken and notes, and delete.
+  - History screen with workouts and minutes per week and the type split over the last eight weeks, plus a timeline filterable by type and status.
 - `web` service in Docker Compose that serves the app with nginx on `127.0.0.1:APP_PORT` (default 8080) and proxies `/api/` to the backend.
-- Today screen with the day's recommended workout, a one-tap "Build this workout" that fills in the Build form, this week's progress and streak, and recent workouts.
-- Build screen for choosing type, difficulty, length, equipment and focus, with optional exercises to include or skip and notes for the coach. A coach failure keeps the form and offers a retry.
-- Workout page with exercises by section, rewrites from free text or quick chips, a side-by-side comparison of the new and previous versions (tabs on phones), a version picker, logging with rating, time taken and notes, and delete.
-- History screen with workouts and minutes per week and the type split over the last eight weeks, plus a timeline filterable by type and status.
+- Playwright end-to-end tests in `e2e/`, run in CI against the Docker Compose stack: the full guest journey, and a check that one guest cannot read, change or adjust another guest's workout.
+- README rewritten with screenshots, `docs/architecture.md`, and an API reference in `docs/api.md`.
 
 ### Changed
 
-- Backend upgraded to Python 3.12 and Django 5.2 LTS, with psycopg 3.
+- Backend upgraded to Python 3.12 and Django 5.2 LTS, with psycopg 3, and now runs in Docker Compose with PostgreSQL 17.
 - Backend configuration comes from environment variables (see `.env.example`) instead of an ini file.
 - Sign-in verifies a Google ID token (`POST /api/auth/google/`) instead of the OAuth code exchange.
 - API routes moved to `/api/` (`/api/me/`, `/api/auth/refresh/`, `/api/auth/logout/`, `/api/config/`, `/api/health/`).
-- Profile fields renamed and consolidated into one `Profile` model with contract enums.
-- `PATCH /api/me/` accepts blank first and last names.
-- Backend now runs in Docker Compose with PostgreSQL 17.
+- Profile fields renamed and consolidated into one `Profile` model with contract enums. `PATCH /api/me/` accepts blank first and last names.
 - `GEMINI_MODEL` defaults to `gemini-3.8-flash`.
 
 ### Removed
@@ -39,3 +41,6 @@ All notable changes to this project are documented here. The format follows
 - The ini config file and its template.
 - The old `workout` app, replaced by the new workouts API.
 - The compiled frontend bundle, replaced by the new web app source.
+
+[Unreleased]: https://github.com/PlanetPuffer/Large-Lifting-Model/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/PlanetPuffer/Large-Lifting-Model/releases/tag/v1.0.0
