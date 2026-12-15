@@ -11,44 +11,42 @@ Users sign in with Google, record their profile (experience, goals, injuries) an
 ## Tech stack
 
 - Frontend: React (the repository contains the built static bundle in `frontend/`)
-- Backend: Django 4.2, Django REST Framework, JWT auth with Google sign-in (django-allauth, dj-rest-auth)
+- Backend: Python 3.12, Django 5.2, Django REST Framework, JWT auth with Google ID-token sign-in
 - Database: PostgreSQL
-- LLM: Google Gemini (`google-generativeai`)
+- LLM: Google Gemini
 
 ## API
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /api/users/auth/google/` | Google login, returns JWT tokens |
-| `POST /api/users/auth/token/refresh/` | Refresh a token |
-| `POST /api/users/auth/logout/` | Log out |
-| `/api/users/profile/` | Read, update or delete the profile |
-| `POST /api/workout/` | Generate a workout |
-| `GET /api/workout/list/` | Workout history |
-| `/api/workout/<id>/` | Read, update, adjust or delete one workout |
-| `/api/workout/recommendation/` | Daily workout recommendation |
+| `GET /api/health/` | Liveness check |
+| `GET /api/config/` | Public app configuration |
+| `POST /api/auth/google/` | Sign in with a Google ID token, returns JWT tokens |
+| `POST /api/auth/refresh/` | Rotate the refresh token |
+| `POST /api/auth/logout/` | Blacklist a refresh token |
+| `GET/PATCH/DELETE /api/me/` | Read, update or delete the profile |
 
 ## Running the backend
 
-Requires Python 3.9+ and a local PostgreSQL server.
+Requires Docker.
 
-1. Create the database and user described in [backend/README.md](backend/README.md).
-2. Create the real config file from the template. It is gitignored, so your keys stay out of the repository:
-   ```bash
-   cd backend
-   cp config/config.example.ini config/config.ini
-   ```
-   Fill in `SECRET_KEY`, the database credentials, the Google OAuth `CLIENT_ID` / `CLIENT_SECRET`, and the Gemini `API_KEY` in `config.ini`.
-3. Install dependencies and start the server from `backend/llm-backend`, since the settings read `../config/config.ini` relative to that folder:
-   ```bash
-   python -m venv .venv && source .venv/bin/activate
-   pip install -r requirements.txt
-   cd llm-backend
-   python manage.py migrate
-   python manage.py runserver
-   ```
+```bash
+cp .env.example .env
+docker compose up --build db api
+curl localhost:8000/api/health/
+```
 
-Run the tests with `python manage.py test` from the same folder.
+`.env.example` runs as-is in demo mode, so no keys are needed. Outside demo mode set `DJANGO_SECRET_KEY`, `GOOGLE_CLIENT_ID` and `GEMINI_API_KEY` in `.env`.
+
+To run the tests, start the database and use a local virtualenv:
+
+```bash
+docker compose up -d db
+cd backend
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+DJANGO_SECRET_KEY=test DATABASE_URL=postgres://largelifting:largelifting@localhost:5432/largelifting pytest
+```
 
 ## Frontend
 
@@ -58,9 +56,8 @@ Run the tests with `python manage.py test` from the same folder.
 
 ```
 backend/
-  config/            config.example.ini template
-  llm-backend/       Django project: backend, users, workout apps
-  requirements.txt
+  config/            Django settings and URLs
+  accounts/          sign-in, tokens and profiles
 documents/           proposal, requirements, design, test documents and diagrams
 frontend/            compiled web app
 ```
