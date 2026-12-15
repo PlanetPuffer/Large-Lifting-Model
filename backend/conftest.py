@@ -28,3 +28,15 @@ def tokens(user):
 def auth_client(client, tokens):
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
     return client
+
+
+@pytest.fixture
+def other_client(db):
+    user = get_user_model().objects.create_user(
+        username="grace@example.com", email="grace@example.com", first_name="Grace"
+    )
+    services.get_or_create_profile(user, injuries="Torn right hamstring")
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {services.issue_tokens(user)['access']}")
+    client.user = user
+    return client

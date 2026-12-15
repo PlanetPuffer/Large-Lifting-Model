@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.http import Http404
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -7,7 +8,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from . import services
+from . import demo, services
 from .serializers import (
     GoogleCredentialSerializer,
     ProfileSerializer,
@@ -52,6 +53,17 @@ class GoogleLoginView(APIView):
         except services.GoogleSignInError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         user = services.get_or_create_google_user(claims)
+        return Response({**services.issue_tokens(user), "user": UserSerializer(user).data})
+
+
+class GuestLoginView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
+        if not settings.DEMO_MODE:
+            raise Http404
+        user = demo.create_guest()
         return Response({**services.issue_tokens(user), "user": UserSerializer(user).data})
 
 

@@ -7,3 +7,5 @@ psycopg[binary]==3.3.10
 google-auth==2.63.7
 requests==2.34.2
 gunicorn==27.0.1
+google-genai==3.10.0
+pydantic==2.14.4
