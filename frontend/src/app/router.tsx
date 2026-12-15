@@ -31,6 +31,7 @@ export const routes: RouteObject[] = [
               { path: "/", ...page(() => import("@/features/today/TodayPage")) },
               { path: "/build", ...page(() => import("@/features/build/BuildPage")) },
               { path: "/history", ...page(() => import("@/features/history/HistoryPage")) },
+              { path: "/workouts/:id", ...page(() => import("@/features/workout/WorkoutPage")) },
               { path: "/profile", ...page(() => import("@/features/profile/ProfilePage")) },
               { path: "*", element: <NotFoundPage /> },
             ],

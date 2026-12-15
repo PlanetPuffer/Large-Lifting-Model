@@ -32,9 +32,11 @@ export type Profile = {
 
 export type ProfileUpdate = Partial<Omit<Profile, "email" | "onboarded">>;
 
+export type Section = "warmup" | "main" | "cooldown";
+
 export type Exercise = {
   name: string;
-  section: "warmup" | "main" | "cooldown";
+  section: Section;
   sets: number | null;
   reps: string | null;
   duration_seconds: number | null;
@@ -95,3 +97,11 @@ export type Recommendation = {
 };
 
 export type AppConfig = { demo_mode: boolean; google_client_id: string | null };
+
+export type WorkoutUpdate = Partial<{
+  selected_version: number;
+  rating: number | null;
+  comments: string;
+  actual_minutes: number | null;
+  completed: boolean;
+}>;

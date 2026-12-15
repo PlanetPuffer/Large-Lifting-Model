@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sessionStore } from "@/lib/session";
-import { NEW_PROFILE, PROFILE, TOKENS } from "@/test/fixtures";
+import { NEW_PROFILE, PROFILE, RECOMMENDATION, TOKENS } from "@/test/fixtures";
 import { calls, detail, json, mockFetch } from "@/test/http";
 import { renderApp, signIn } from "@/test/render";
 
@@ -74,11 +74,20 @@ describe("an expired session", () => {
       "GET /api/me/": (init) =>
         init.headers.get("Authorization") === "Bearer access-2" ? json(PROFILE) : detail(401, "expired"),
       "POST /api/auth/refresh/": () => json({ access: "access-2", refresh: "refresh-2" }),
+      "GET /api/recommendation/": () => json(RECOMMENDATION),
+      "GET /api/workouts/": () => json([]),
     });
     renderApp("/");
 
     expect(await screen.findByRole("heading", { name: "Ready, Alex?" })).toBeInTheDocument();
-    expect(calls(fetch)).toEqual(["GET /api/me/", "POST /api/auth/refresh/", "GET /api/me/"]);
+    expect(await screen.findByText(RECOMMENDATION.headline)).toBeInTheDocument();
+    expect(calls(fetch)).toEqual([
+      "GET /api/me/",
+      "POST /api/auth/refresh/",
+      "GET /api/me/",
+      "GET /api/recommendation/",
+      "GET /api/workouts/",
+    ]);
   });
 
   it("signs out to the sign-in page, once, when the refresh fails", async () => {

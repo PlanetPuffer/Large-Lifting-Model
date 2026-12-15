@@ -16,6 +16,10 @@ All notable changes to this project are documented here. The format follows
 - API reference in `docs/api.md`.
 - New web app in `frontend/`: sign-in with the demo account or Google, a short onboarding flow, an editable profile with sign-out and account deletion, and a light and dark theme. Expired sessions refresh silently.
 - `web` service in Docker Compose that serves the app with nginx on `127.0.0.1:APP_PORT` (default 8080) and proxies `/api/` to the backend.
+- Today screen with the day's recommended workout, a one-tap "Build this workout" that fills in the Build form, this week's progress and streak, and recent workouts.
+- Build screen for choosing type, difficulty, length, equipment and focus, with optional exercises to include or skip and notes for the coach. A coach failure keeps the form and offers a retry.
+- Workout page with exercises by section, rewrites from free text or quick chips, a side-by-side comparison of the new and previous versions (tabs on phones), a version picker, logging with rating, time taken and notes, and delete.
+- History screen with workouts and minutes per week and the type split over the last eight weeks, plus a timeline filterable by type and status.
 
 ### Changed
 
