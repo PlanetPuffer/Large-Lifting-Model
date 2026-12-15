@@ -49,22 +49,22 @@ Please follow this guide to setup your own Django backend server
     ```sql
     CREATE DATABASE llm_db;
 
-    <!-- Use this username and password to setup pgadmin4 -->
+    -- Use this username and password to setup pgadmin4
     CREATE USER userdb WITH PASSWORD 'largeliftingmodel';  
 
-    <!-- Optimizing PostgreSQL's Configuration-->
+    -- Optimizing PostgreSQL's configuration
     ALTER ROLE userdb SET client_encoding TO 'utf8';
     ALTER ROLE userdb SET default_transaction_isolation TO 'read committed';
     ALTER ROLE userdb SET timezone TO 'UTC';
 
-    <!-- GRANT ALL PRIV.. might not be needed if we are changing the owner but I haven't checked -->
+    -- GRANT ALL may be redundant once the owner is changed
     GRANT ALL PRIVILEGES ON DATABASE llm_db TO userdb;
     ALTER DATABASE llm_db OWNER TO userdb;
 
-    <!-- Need to be able to create databases for testing -->
+    -- Needed so Django can create the test database
     ALTER USER userdb CREATEDB;
     ```
-3. Use or copy the config/config.ini.example file to create a config.ini file in the same directory. Setting this up will allow easier re-configuration
+3. Use or copy the config/config.example.ini file to create a config.ini file in the same directory. Setting this up will allow easier re-configuration
 4. Edit the config.ini file to match the database name, user and password created in the previous steps (or copy the below example for now)
     - config.ini:
         ```ini
@@ -111,7 +111,7 @@ Note: (might not be updated)
 ```
 backend [root]
 ├── config
-│   ├── config example.ini
+│   ├── config.example.ini
 │   └── config.ini
 ├── llm-backend
 │   ├── backend
