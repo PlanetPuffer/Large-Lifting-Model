@@ -17,6 +17,7 @@ export class ApiError extends Error {
 
 export type ApiInit = {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
+  /** The JSON body, or a function that builds it for each attempt so a retry sends current values. */
   json?: unknown;
   signal?: AbortSignal;
   /** Send the bearer token and refresh it on a 401. Off for the sign-in endpoints. */
@@ -39,12 +40,13 @@ function networkError() {
 async function send(path: string, init: ApiInit, access: string | null) {
   const headers = new Headers({ Accept: "application/json" });
   if (access) headers.set("Authorization", `Bearer ${access}`);
-  if (init.json !== undefined) headers.set("Content-Type", "application/json");
+  const json: unknown = typeof init.json === "function" ? (init.json as () => unknown)() : init.json;
+  if (json !== undefined) headers.set("Content-Type", "application/json");
   try {
     return await fetch(`/api${path}`, {
       method: init.method ?? "GET",
       headers,
-      body: init.json !== undefined ? JSON.stringify(init.json) : undefined,
+      body: json !== undefined ? JSON.stringify(json) : undefined,
       signal: init.signal,
     });
   } catch (error) {
@@ -105,6 +107,9 @@ function refreshAccess(): Promise<string | null> {
     }
     // A 5xx is the server having a moment; keep the session so the user can retry.
     if (response.status >= 500) throw await toApiError(response);
+    // Another tab may have spent the same refresh token first. Its new session stands.
+    const stored = sessionStore.get();
+    if (stored && stored.refresh !== session.refresh) return stored.access;
     expireSession();
     return null;
   })().finally(() => {

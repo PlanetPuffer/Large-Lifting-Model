@@ -36,9 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInAsGuest: async () => sessionStore.set(await endpoints.guestSignIn()),
       signInWithGoogle: async (credential) => sessionStore.set(await endpoints.googleSignIn(credential)),
       signOut: async () => {
-        const refresh = sessionStore.get()?.refresh;
         // Blacklisting the refresh token is best effort; the local session ends either way.
-        if (refresh) await endpoints.logout(refresh).catch(() => undefined);
+        if (sessionStore.get()) await endpoints.logout().catch(() => undefined);
         sessionStore.clear();
       },
       deleteAccount: async () => {

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TOKENS } from "@/test/fixtures";
 import { bodyOf, calls, detail, json, mockFetch, noContent } from "@/test/http";
 import { api, ApiError, setSessionExpiredHandler } from "./api";
+import { endpoints } from "./endpoints";
 import { sessionStore } from "./session";
 
 const bearer = (init: { headers: Headers }) => init.headers.get("Authorization");
@@ -141,6 +142,41 @@ describe("token refresh", () => {
     expect(calls(fetch)).toEqual(["GET /api/me/", "POST /api/auth/refresh/"]);
     expect(sessionStore.get()).toBeNull();
     expect(expired).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a session another tab rotated in while this tab's refresh was rejected", async () => {
+    sessionStore.set(TOKENS);
+    const fetch = mockFetch({
+      "GET /api/me/": (init) =>
+        bearer(init) === "Bearer access-2" ? json({ first_name: "Alex" }) : detail(401, "Token is invalid or expired"),
+      "POST /api/auth/refresh/": () => {
+        // The other tab spent refresh-1 first and stored its new pair.
+        localStorage.setItem("llm.session", JSON.stringify({ ...TOKENS, access: "access-2", refresh: "refresh-2" }));
+        return detail(401, "Token is blacklisted");
+      },
+    });
+
+    await expect(api("/me/")).resolves.toEqual({ first_name: "Alex" });
+
+    expect(calls(fetch)).toEqual(["GET /api/me/", "POST /api/auth/refresh/", "GET /api/me/"]);
+    expect(sessionStore.get()).toEqual({ ...TOKENS, access: "access-2", refresh: "refresh-2" });
+    expect(expired).not.toHaveBeenCalled();
+  });
+
+  it("builds the body per attempt, so a logout after a refresh revokes the rotated token", async () => {
+    sessionStore.set(TOKENS);
+    const revoked: unknown[] = [];
+    mockFetch({
+      "POST /api/auth/logout/": (init) => {
+        revoked.push(bodyOf(init));
+        return bearer(init) === "Bearer access-2" ? noContent() : detail(401, "Token is invalid or expired");
+      },
+      "POST /api/auth/refresh/": () => json({ access: "access-2", refresh: "refresh-2" }),
+    });
+
+    await endpoints.logout();
+
+    expect(revoked).toEqual([{ refresh: "refresh-1" }, { refresh: "refresh-2" }]);
   });
 
   it("ends the session once when concurrent requests all fail to refresh", async () => {
