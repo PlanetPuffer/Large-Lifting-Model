@@ -11,13 +11,16 @@ from .base import CoachError, RecommendationDraft, VersionDraft
 logger = logging.getLogger(__name__)
 
 ATTEMPTS = 2
+TIMEOUT_MS = 30_000
 FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL | re.IGNORECASE)
 
 
 class GeminiCoach:
     def __init__(self, api_key, model, client=None):
         self.model = model
-        self.client = client or genai.Client(api_key=api_key)
+        self.client = client or genai.Client(
+            api_key=api_key, http_options=types.HttpOptions(timeout=TIMEOUT_MS)
+        )
 
     def generate(self, profile, request, recent):
         prompt = prompts.generate_prompt(profile, request, recent)

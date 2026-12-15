@@ -110,3 +110,12 @@ def test_coach_failure_is_502_and_not_cached(auth_client, user, request_body, us
 @pytest.fixture(autouse=True)
 def _no_real_coach(use_coach):
     use_coach(CountingCoach())
+
+
+def test_no_history_gets_starter_even_with_a_cached_personal_row(auth_client, user):
+    today = datetime.now(UTC).date()
+    DailyRecommendation.objects.create(
+        user=user, date=today, payload={"date": today.isoformat(), "kind": "personal"}
+    )
+
+    assert auth_client.get("/api/recommendation/").json()["kind"] == "starter"

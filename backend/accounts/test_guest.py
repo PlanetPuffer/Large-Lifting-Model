@@ -104,3 +104,11 @@ def test_prune_guests_removes_only_stale_guests(client, demo, user):
     assert set(User.objects.values_list("pk", flat=True)) == {fresh.pk, user.pk}
     assert not Workout.objects.filter(user=stale).exists()
     assert Workout.objects.filter(user=fresh).exists()
+
+
+def test_guest_sign_in_is_throttled_per_ip(client, demo, user, monkeypatch):
+    monkeypatch.setattr("accounts.views.demo.create_guest", lambda: user)
+
+    statuses = [client.post("/api/auth/guest/").status_code for _ in range(11)]
+
+    assert statuses == [200] * 10 + [429]

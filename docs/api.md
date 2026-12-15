@@ -36,7 +36,7 @@ Recommendation {date: "YYYY-MM-DD", kind: "starter" | "personal", headline, reas
 | GET | `/api/health/` | public | `{"status": "ok"}` |
 | GET | `/api/config/` | public | `{demo_mode, google_client_id}` |
 | POST | `/api/auth/google/` | public | `{credential}` (Google ID token) returns TokenPair. 400 if Google sign-in is not configured or the token is invalid |
-| POST | `/api/auth/guest/` | public | Returns a TokenPair for a new seeded guest. 404 unless `DEMO_MODE=true` |
+| POST | `/api/auth/guest/` | public | Returns a TokenPair for a new seeded guest. 404 unless `DEMO_MODE=true`. Limited to 10 requests per hour per IP (429 after that) |
 | POST | `/api/auth/refresh/` | public | `{refresh}` returns `{access, refresh}`; the old refresh token is blacklisted |
 | POST | `/api/auth/logout/` | yes | `{refresh}` returns 204 and blacklists it |
 | GET, PATCH, DELETE | `/api/me/` | yes | Profile. DELETE returns 204 and removes the account with its data |
@@ -66,7 +66,7 @@ The coach revises the currently selected version, so selecting an earlier versio
 
 `GET /api/recommendation/` returns the same recommendation all day. The day is the UTC date.
 
-- A user with no workouts gets `kind: "starter"`: a short, equipment-free suggestion built from their profile. No coach is called and nothing is stored.
+- A user with no workouts always gets `kind: "starter"`: a short, equipment-free suggestion built from their profile. No coach is called and nothing is stored.
 - Otherwise the coach looks at the user's last three workouts and the result (`kind: "personal"`) is stored for the day.
 
 ### Coach failures

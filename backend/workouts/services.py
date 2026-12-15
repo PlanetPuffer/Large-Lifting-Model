@@ -1,4 +1,3 @@
-import logging
 from datetime import UTC, datetime
 
 from django.db import IntegrityError, transaction
@@ -9,8 +8,6 @@ from accounts.services import get_or_create_profile
 from .coach import get_coach
 from .coach.base import RecommendationDraft, VersionDraft
 from .models import DailyRecommendation, Workout
-
-logger = logging.getLogger(__name__)
 
 RECENT_COUNT = 3
 DIFFICULTY_BY_EXPERIENCE = {"beginner": "easy", "intermediate": "medium", "advanced": "hard"}
@@ -59,15 +56,20 @@ def adjust_workout(workout, change_request):
 
 
 def apply_update(workout, data):
-    for field in ("selected_version", "rating", "comments", "actual_minutes"):
-        if field in data:
-            setattr(workout, field, data[field])
+    changed = [f for f in ("selected_version", "rating", "comments", "actual_minutes") if f in data]
+    for field in changed:
+        setattr(workout, field, data[field])
     if "completed" in data:
         if not data["completed"]:
             workout.completed_at = None
+            changed.append("completed_at")
         elif workout.completed_at is None:
             workout.completed_at = timezone.now()
-    workout.save()
+            changed.append("completed_at")
+    if changed:
+        # Only the touched columns, so a concurrent adjust's new version is not overwritten.
+        workout.save(update_fields=changed)
+        workout.refresh_from_db()
     return workout
 
 
@@ -95,13 +97,13 @@ def starter_request(profile):
 
 def get_recommendation(user):
     today = datetime.now(UTC).date()
-    cached = DailyRecommendation.objects.filter(user=user, date=today).first()
-    if cached:
-        return cached.payload
     profile = get_or_create_profile(user)
     recent = recent_workouts(user)
     if not recent:
         return {"date": today.isoformat(), **starter_request(profile)}
+    cached = DailyRecommendation.objects.filter(user=user, date=today).first()
+    if cached:
+        return cached.payload
     draft = get_coach().recommend(profile, recent)
     payload = _recommendation_payload(draft, today)
     try:

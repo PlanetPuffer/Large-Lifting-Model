@@ -120,3 +120,18 @@ def test_profile_prompt_omits_empty_fields_and_identity(user):
 
     assert "ada@example.com" not in block and "Ada" not in block
     assert "injuries" not in block
+
+
+def test_client_has_a_request_timeout():
+    real = GeminiCoach("key", "gemini-test")
+
+    assert real.client._api_client._http_options.timeout == 30_000
+
+
+def test_timeout_surfaces_as_coach_error(user):
+    gemini, client = coach(TimeoutError("read timed out"))
+
+    with pytest.raises(CoachError):
+        gemini.recommend(user.profile, [])
+
+    assert len(client.calls) == 1

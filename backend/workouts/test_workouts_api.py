@@ -274,3 +274,57 @@ def test_recent_workouts_are_the_last_three_of_that_user(user, other_client, req
     assert len(recent) == 3
     assert recent[0]["created"] >= recent[1]["created"] >= recent[2]["created"]
     assert set(recent[0]) == {"created", "request", "version", "completed_at", "rating"}
+
+
+@pytest.mark.parametrize("action", ["adjust", "recommend"])
+def test_gemini_timeout_is_502_for_adjust_and_recommend(auth_client, workout, use_coach, action):
+    use_coach(GeminiCoach("key", "model", client=FakeClient([TimeoutError("slow")])))
+    url = f"/api/workouts/{workout['id']}/"
+
+    if action == "adjust":
+        response = auth_client.post(url + "adjust/", {"change_request": "harder"}, format="json")
+    else:
+        response = auth_client.get("/api/recommendation/")
+
+    assert response.status_code == 502
+    assert response.json()["detail"].startswith("The coach couldn't")
+    assert auth_client.get(url).json() == workout
+
+
+def test_adjust_and_recommend_prompts_carry_only_the_requesters_profile(
+    auth_client, other_client, user, request_body, use_coach
+):
+    profile = account_services.get_or_create_profile(user)
+    profile.injuries = "Torn left meniscus"
+    profile.save()
+    recommendation = {"headline": "Go", "reason": "Rest day done.", "request": request_body}
+    replies = [json.dumps(GOOD_VERSION)] * 2 + [json.dumps(recommendation)]
+    replies *= 2
+    client = FakeClient(replies)
+    use_coach(GeminiCoach("key", "model", client=client))
+    for who in (auth_client, other_client):
+        created = who.post("/api/workouts/", request_body, format="json").json()
+        who.post(
+            f"/api/workouts/{created['id']}/adjust/", {"change_request": "harder"}, format="json"
+        )
+        assert who.get("/api/recommendation/").status_code == 200
+
+    prompts = [call["contents"] for call in client.calls]
+    assert len(prompts) == 6
+    mine, theirs = prompts[:3], prompts[3:]
+    assert all("Torn left meniscus" in p and "Torn right hamstring" not in p for p in mine)
+    assert all("Torn right hamstring" in p and "Torn left meniscus" not in p for p in theirs)
+
+
+def test_concurrent_style_updates_do_not_overwrite_each_other(user, request_body):
+    created = services.create_workout(user, request_body)
+    stale = Workout.objects.get(pk=created.pk)
+
+    services.adjust_workout(created, "harder")
+    services.adjust_workout(stale, "easier")
+    services.apply_update(stale, {"rating": 4})
+
+    final = Workout.objects.get(pk=created.pk)
+    assert len(final.versions) == 3
+    assert [v["index"] for v in final.versions] == [0, 1, 2]
+    assert final.rating == 4 and final.selected_version == 2
