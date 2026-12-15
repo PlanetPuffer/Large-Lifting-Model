@@ -12,9 +12,12 @@ test("one guest cannot read, change or adjust another guest's workout", async ({
   const b = await guest(request);
 
   const list = await request.get("/api/workouts/", { headers: a });
+  expect(list.status()).toBe(200);
   const { id } = (await list.json())[0];
   const url = `/api/workouts/${id}/`;
-  const before = await (await request.get(url, { headers: a })).json();
+  const beforeResponse = await request.get(url, { headers: a });
+  expect(beforeResponse.status()).toBe(200);
+  const before = await beforeResponse.json();
 
   expect((await request.get(url, { headers: b })).status()).toBe(404);
   expect((await request.patch(url, { headers: b, data: { rating: 1, comments: "mine now" } })).status()).toBe(404);
@@ -22,6 +25,7 @@ test("one guest cannot read, change or adjust another guest's workout", async ({
   expect(adjust.status()).toBe(404);
   expect((await request.delete(url, { headers: b })).status()).toBe(404);
 
-  const after = await (await request.get(url, { headers: a })).json();
-  expect(after).toEqual(before);
+  const afterResponse = await request.get(url, { headers: a });
+  expect(afterResponse.status()).toBe(200);
+  expect(await afterResponse.json()).toEqual(before);
 });

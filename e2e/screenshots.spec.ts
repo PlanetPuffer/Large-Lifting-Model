@@ -44,6 +44,12 @@ test.describe("@screenshots", () => {
     await page.getByRole("button", { name: "Rewrite" }).click();
     await expect(page.getByRole("heading", { name: "“No jumping”" })).toBeVisible();
     await settle(page);
+    const firstRemoved = page.getByText("Removed", { exact: true }).first();
+    await firstRemoved.evaluate((el) => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, top - 420);
+    });
+    await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/compare.png` });
 
     await page.getByRole("button", { name: "Keep new" }).click();
@@ -74,7 +80,7 @@ test.describe("@screenshots", () => {
   test("capture the mobile screenshot", async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
-      deviceScaleFactor: 2,
+      deviceScaleFactor: 1,
       isMobile: true,
       hasTouch: true,
       colorScheme: "dark",

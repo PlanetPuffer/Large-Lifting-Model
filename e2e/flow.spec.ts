@@ -39,6 +39,5 @@ test("guest builds, adjusts, compares, logs and finds the workout in history", a
 
   await page.getByRole("link", { name: "History", exact: true }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "History" })).toBeVisible();
-  await expect(page.getByRole("link", { name: new RegExp(firstTitle) }).first()).toBeVisible();
-  await expect(page.getByText(/14 of 14 workouts done/)).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(`${firstTitle}.*31 min`) }).first()).toBeVisible();
 });

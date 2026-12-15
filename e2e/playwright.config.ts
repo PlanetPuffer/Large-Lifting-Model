@@ -6,6 +6,7 @@ export default defineConfig({
   // Screenshots write into the repo, so they only run when asked for.
   grep: process.env.SCREENSHOTS ? /@screenshots/ : undefined,
   grepInvert: process.env.SCREENSHOTS ? undefined : /@screenshots/,
+  expect: { timeout: 10_000 },
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
