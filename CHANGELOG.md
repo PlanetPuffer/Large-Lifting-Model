@@ -5,17 +5,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
+A live preview anyone can open in the browser, and a more careful demo coach.
+
 ### Added
 
-- A live preview on GitHub Pages: the web app on Alex's sample data, with a backend that runs in the browser and resets when the tab closes. `npm run build:pages` builds it, and `python manage.py export_preview` regenerates its fixtures from the demo seed and the demo coach.
+- A [live preview](https://planetpuffer.github.io/Large-Lifting-Model/) on GitHub Pages: the web app on Alex's sample data, with a backend that runs in the browser and resets when the tab closes. `npm run build:pages` builds it, and `python manage.py export_preview` regenerates its fixtures from the demo seed and the demo coach.
 
 ### Fixed
 
 - The demo coach gives the same workout for the same request in every process. Before, the order of some choices depended on Python's per-process hash seed, so a restart could change the result.
 - Demo coach rewrites that name equipment, such as "no barbell" or "skip the machines", now swap out every move that uses it, not only moves with the word in their name, and never pick it as a replacement.
-- Demo coach recognises back discomfort in natural wording ("my lower back is tight", "stiff back", "tweaked my back") and swaps out the moves that load the back.
+- Demo coach recognises back discomfort in natural wording ("my lower back is tight", "stiff back", "tweaked my back", "back tightness") and swaps out the moves that load the back.
 - "My knee is sore" no longer swaps in another knee-loading move. Lunges, squats, jumps, the leg press, wall sits and sled pushes now carry the knee flag, and replacements never carry a flag the request raised or cross into another part of the body. When no safe swap exists the move is removed, or kept with a note if the section would get too short.
-- Back complaints such as "my back's tight" or "back tightness" are recognised, and a rewrite the demo coach cannot match now says so instead of silently swapping.
+- A rewrite the demo coach cannot match now says so instead of silently swapping two exercises.
 
 ## [1.0.0] - 2026-12-15
 
@@ -54,5 +58,6 @@ A full rebuild of the ENSF 607/608 course project as an app you can run with one
 - The old `workout` app, replaced by the new workouts API.
 - The compiled frontend bundle, replaced by the new web app source.
 
-[Unreleased]: https://github.com/PlanetPuffer/Large-Lifting-Model/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/PlanetPuffer/Large-Lifting-Model/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/PlanetPuffer/Large-Lifting-Model/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/PlanetPuffer/Large-Lifting-Model/releases/tag/v1.0.0
