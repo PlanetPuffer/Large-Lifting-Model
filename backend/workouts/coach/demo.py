@@ -525,12 +525,23 @@ class DemoCoach:
         return RecommendationDraft(headline=headline, reason=reason, request=new_request)
 
 
+def _names_a_move(word):
+    return any(word in move.name.lower() for move in MOVES)
+
+
 def _avoided(move, keywords):
-    """A phrase naming equipment matches the move's gear; any other phrase matches its name."""
+    """A bare gear phrase ("no barbell") hits the whole gear class. Gear plus a move word
+    ("no dumbbell rows") hits only moves with both. Any other phrase matches the name."""
     name = move.name.lower()
     for phrase in keywords:
-        gear = GEAR_WORDS.intersection(phrase.split())
-        if (gear and gear & move.tools) or (not gear and phrase in name):
+        words = phrase.split()
+        gear = GEAR_WORDS.intersection(words)
+        if not gear:
+            hit = phrase in name
+        else:
+            named = [w for w in words if w not in gear and _names_a_move(w)]
+            hit = bool(gear & move.tools) and all(w in name for w in named)
+        if hit:
             return True
     return False
 

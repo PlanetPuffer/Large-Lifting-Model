@@ -383,20 +383,42 @@ def test_knee_complaint_never_brings_other_body_areas_into_a_lower_body_session(
 
     for name in set(names(after, "main")) - set(names(before, "main")):
         assert REGISTRY[name].pattern in LOWER_SESSION, name
-    assert "knee" not in flags(after) or "Kept" in after.summary
+    assert "knee" not in flags(after)
 
 
-def test_a_move_without_a_safe_replacement_is_dropped_or_kept_with_a_note():
+def test_a_move_without_a_safe_replacement_is_removed():
     changes = {"equipment": "bodyweight", "workout_type": "hiit", "target_area": "lower body"}
     before = build(length_minutes=40, **changes)
+    assert any("knee" in REGISTRY[n].flags for n in names(before, "main"))
 
     after = adjust(before, "my knee hurts", **changes)
 
-    dropped = set(names(before)) - set(names(after))
-    kept = [n for n in names(after) if "knee" in REGISTRY[n].flags]
-    assert len(names(after, "main")) >= 2
-    assert all(f"Kept {n}" in after.summary for n in kept)
-    assert dropped or kept or "Swapped" in after.summary
+    assert "knee" not in flags(after)
+    assert "Removed" in after.summary or "Swapped" in after.summary
+    assert "Kept" not in after.summary
+
+
+def test_two_knee_moves_with_no_swap_are_kept_with_a_note():
+    exercises = [
+        {
+            "name": name,
+            "section": "main",
+            "sets": 3,
+            "reps": "12",
+            "duration_seconds": None,
+            "rest_seconds": 20,
+            "cue": REGISTRY[name].cue,
+        }
+        for name in ("Squat to Reach", "Lateral Skater Step")
+    ]
+    version = {"title": "Lower-Body Circuit", "summary": "", "exercises": exercises, "index": 0}
+    changes = {"workout_type": "circuit", "equipment": "bodyweight", "target_area": "lower body"}
+
+    after = DemoCoach().adjust(PROFILE, request(**changes), [version], "my knee is sore")
+
+    assert names(after) == ["Squat to Reach", "Lateral Skater Step"]
+    assert "Kept Squat to Reach; there's no knee-friendly swap" in after.summary
+    assert "Kept Lateral Skater Step; there's no knee-friendly swap" in after.summary
 
 
 def test_no_bar_removes_every_barbell_and_bar_move():
@@ -443,3 +465,32 @@ def test_unrecognised_requests_say_so():
     after = adjust(build(), "surprise me")
 
     assert "couldn't match" in after.summary
+
+
+def test_gear_with_a_move_word_removes_only_those_moves():
+    before = build(include="dumbbell row, dumbbell step-up", target_area="", length_minutes=75)
+    rows = {n for n in names(before) if "Dumbbell Row" in n}
+    assert rows
+
+    after = adjust(before, "no dumbbell rows")
+
+    assert not {n for n in names(after) if "Row" in n and "dumbbell" in REGISTRY[n].tools}
+    assert "Dumbbell Step-Up" in names(after)
+
+
+def test_no_pull_up_bar_targets_the_pull_up_not_the_barbell_lifts():
+    before = build(include="pull-up, front squat", target_area="", length_minutes=75)
+    assert {"Pull-Up", "Front Squat"} <= set(names(before))
+
+    after = adjust(before, "no pull-up bar")
+
+    assert "Pull-Up" not in names(after)
+    assert "Front Squat" in names(after)
+
+
+def test_a_bare_gear_phrase_removes_the_whole_class():
+    before = build(include="pull-up, front squat", target_area="", length_minutes=75)
+
+    after = adjust(before, "no bar")
+
+    assert not tools(after) & {"bar", "barbell"}
