@@ -9,7 +9,8 @@ All notable changes to this project are documented here. The format follows
 
 - Demo coach rewrites that name equipment, such as "no barbell" or "skip the machines", now swap out every move that uses it, not only moves with the word in their name, and never pick it as a replacement.
 - Demo coach recognises back discomfort in natural wording ("my lower back is tight", "stiff back", "tweaked my back") and swaps out the moves that load the back.
-- "My knee is sore" no longer swaps in another knee-loading move. Reverse lunges, the leg press, box squats and wall sits now carry the knee flag, and replacements never carry a flag the request raised.
+- "My knee is sore" no longer swaps in another knee-loading move. Lunges, squats, jumps, the leg press, wall sits and sled pushes now carry the knee flag, and replacements never carry a flag the request raised or cross into another part of the body. When no safe swap exists the move is removed, or kept with a note if the section would get too short.
+- Back complaints such as "my back's tight" or "back tightness" are recognised, and a rewrite the demo coach cannot match now says so instead of silently swapping.
 
 ## [1.0.0] - 2026-12-15
 

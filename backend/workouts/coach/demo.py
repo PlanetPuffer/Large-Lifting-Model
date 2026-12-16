@@ -9,7 +9,7 @@ from datetime import datetime
 from django.utils import timezone
 
 from .base import RecommendationDraft, VersionDraft
-from .moves import AREA_PATTERNS, AVAILABLE, MOVES, REGISTRY
+from .moves import AREA_PATTERNS, AVAILABLE, GEAR_WORDS, MOVES, REGISTRY
 
 STYLE = {
     "strength": "lift",
@@ -98,12 +98,13 @@ PREFERRED = {
 }
 
 _ACHE = (
-    r"(?:tight|sore|stiff|achy|aching|aches?|pain\w*|hurt\w*|injur\w+|strain\w*|tweak\w*|spasm\w*)"
+    r"(?:tight\w*|sore\w*|stiff\w*|achy|aching|aches?|pain\w*|hurt\w*|injur\w+|strain\w*"
+    r"|tweak\w*|spasm\w*|on fire|killing me)"
 )
-# "back is tight", "back pain": the back, optionally a linking word, then the complaint.
+# "back is tight", "back's sore", "back pain": the back, a linking word, then the complaint.
 _BACK_STATE = (
-    rf"(?: (?:is|feels?|was|has been|keeps|gets))?(?: (?:a bit|a little|really|very|so|too))?"
-    rf" {_ACHE}"
+    r"(?:['\u2019]s| (?:is|feels?|was|has been|keeps|gets))?"
+    rf"(?: (?:a bit|a little|really|very|so|too))? {_ACHE}"
 )
 # "tight lower back", "tweaked my back", "bad back": the complaint, then the back.
 _BACK_DESCRIBED = (
@@ -155,6 +156,10 @@ def _flags_in(text, loose_back=False):
     if loose_back and LOOSE_BACK.search(text):
         found.add("back")
     return found
+
+
+def _singular(phrase):
+    return " ".join(word.rstrip("s") for word in phrase.split())
 
 
 def _phrases(text):
@@ -253,9 +258,7 @@ class _Plan:
         exclude = request.get("exclude", "")
         self.flags = _flags_in(exclude) | _flags_in(profile.injuries or "", loose_back=True)
         self.profile_flags = _flags_in(profile.injuries or "", loose_back=True)
-        self.keywords = [
-            p.rstrip("s") for p in _phrases(exclude) if not _flags_in(p) and len(p) > 2
-        ]
+        self.keywords = [_singular(p) for p in _phrases(exclude) if not _flags_in(p) and len(p) > 2]
         self.includes = [p.rstrip("s") for p in _phrases(request.get("include", "")) if len(p) > 2]
         self.recent_names = (
             {e["name"] for e in recent[0]["version"]["exercises"]} if recent else set()
@@ -454,7 +457,7 @@ class DemoCoach:
             if phrase_flags:
                 flags |= phrase_flags
             else:
-                keywords.append(phrase.rstrip("s"))
+                keywords.append(_singular(phrase))
         plan.flags = plan.flags | flags
         plan.keywords = plan.keywords + keywords
 
@@ -476,7 +479,8 @@ class DemoCoach:
         if not notes:
             mains = [e for e in exercises if e["section"] == "main"][:2]
             names = {e["name"] for e in mains}
-            notes = _swap(plan, exercises, lambda m: m.name in names)
+            notes = ["I couldn't match that to a specific change, so I refreshed two exercises."]
+            notes += _swap(plan, exercises, lambda m: m.name in names)
         summary = " ".join(notes)[:300]
         return VersionDraft(title=base["title"], summary=summary, exercises=exercises)
 
@@ -522,19 +526,19 @@ class DemoCoach:
 
 
 def _avoided(move, keywords):
+    """A phrase naming equipment matches the move's gear; any other phrase matches its name."""
     name = move.name.lower()
-    return any(
-        phrase in name or any(word.rstrip("s") in move.tools for word in phrase.split())
-        for phrase in keywords
-    )
+    for phrase in keywords:
+        gear = GEAR_WORDS.intersection(phrase.split())
+        if (gear and gear & move.tools) or (not gear and phrase in name):
+            return True
+    return False
 
 
 def _alternative(plan, move):
-    style = PATTERN_STYLE.get(move.pattern)
     tiers = [
         BY_PATTERN[move.pattern],
         [m for m in MOVES if _family(m.pattern) == _family(move.pattern)],
-        [m for m in MOVES if PATTERN_STYLE.get(m.pattern) == style],
     ]
     for pool in tiers:
         for candidate in pool:
@@ -544,7 +548,7 @@ def _alternative(plan, move):
 
 
 def _swap(plan, exercises, should_swap):
-    swapped, removed = [], []
+    swapped, removed, kept = [], [], []
     for index in range(len(exercises) - 1, -1, -1):
         ex = exercises[index]
         move = REGISTRY.get(ex["name"])
@@ -559,6 +563,9 @@ def _swap(plan, exercises, should_swap):
         elif sum(e["section"] == ex["section"] for e in exercises) > 2:
             del exercises[index]
             removed.append(move.name)
+        else:
+            plan.used.add(move.name)
+            kept.append(move)
     notes = []
     if swapped:
         swapped.reverse()
@@ -567,7 +574,19 @@ def _swap(plan, exercises, should_swap):
     if removed:
         removed.reverse()
         notes.append(f"Removed {_join(removed)}.")
+    for move in reversed(kept):
+        notes.append(_kept_note(plan, move))
     return notes
+
+
+def _kept_note(plan, move):
+    raised = sorted(move.flags & plan.flags)
+    if raised:
+        return (
+            f"Kept {move.name}; there's no {' or '.join(raised)}-friendly swap with your "
+            "equipment, so go light and controlled."
+        )
+    return f"Kept {move.name}; nothing else fits your equipment as a swap."
 
 
 def _carry_rx(ex, move, wtype):

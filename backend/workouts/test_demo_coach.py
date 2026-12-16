@@ -306,11 +306,13 @@ def test_upper_back_target_area_still_means_upper_body():
 
 
 def test_back_squat_request_does_not_trigger_a_back_swap():
-    before = lower_body()
+    before = lower_body(include="conventional deadlift")
+    assert "Conventional Deadlift" in names(before)
 
     after = adjust_lower(before, "no back squat")
 
     assert "Barbell Back Squat" not in names(after)
+    assert "Conventional Deadlift" in names(after)
 
 
 def test_knee_request_swaps_step_up_for_a_knee_safe_move():
@@ -349,25 +351,95 @@ def test_knee_swaps_never_choose_knee_flagged_moves(equipment, area, workout_typ
     assert "knee" not in flags(after)
 
 
-def test_every_lunge_and_step_up_is_knee_flagged():
-    moves = [m for m in MOVES if "lunge" in m.name.lower() or "step-up" in m.name.lower()]
-
-    assert len(moves) >= 3
-    assert all("knee" in m.flags for m in moves), [m.name for m in moves if "knee" not in m.flags]
+LOWER_SESSION = {"squat", "hinge", "lunge", "legacc", "c_lower", "c_full", "core", "c_core"}
+KNEE_EXEMPT = {"Single-Leg Romanian Deadlift", "Glute Bridge March"}
 
 
-def test_a_move_with_no_knee_safe_replacement_is_dropped_not_kept():
-    before = build(
-        workout_type="hiit", equipment="bodyweight", target_area="lower body", length_minutes=40
-    )
+def test_every_knee_loading_move_is_knee_flagged():
+    loading = [
+        m
+        for m in MOVES
+        if (
+            m.pattern in {"squat", "lunge", "c_lower"}
+            or "jump" in m.flags
+            or any(word in m.name.lower() for word in ("squat", "lunge", "step-up"))
+        )
+        and m.name not in KNEE_EXEMPT
+    ]
 
-    after = adjust(
-        before,
-        "my knee hurts",
-        workout_type="hiit",
-        equipment="bodyweight",
-        target_area="lower body",
-    )
+    assert len(loading) >= 15
+    assert [m.name for m in loading if "knee" not in m.flags] == []
 
-    assert "knee" not in flags(after)
+
+@pytest.mark.parametrize("equipment", ["dumbbells", "bodyweight"])
+@pytest.mark.parametrize("workout_type", ["strength", "hypertrophy", "circuit"])
+def test_knee_complaint_never_brings_other_body_areas_into_a_lower_body_session(
+    equipment, workout_type
+):
+    changes = {"equipment": equipment, "workout_type": workout_type, "target_area": "lower body"}
+    before = build(length_minutes=60, **changes)
+
+    after = adjust(before, "my knee is sore", **changes)
+
+    for name in set(names(after, "main")) - set(names(before, "main")):
+        assert REGISTRY[name].pattern in LOWER_SESSION, name
+    assert "knee" not in flags(after) or "Kept" in after.summary
+
+
+def test_a_move_without_a_safe_replacement_is_dropped_or_kept_with_a_note():
+    changes = {"equipment": "bodyweight", "workout_type": "hiit", "target_area": "lower body"}
+    before = build(length_minutes=40, **changes)
+
+    after = adjust(before, "my knee hurts", **changes)
+
+    dropped = set(names(before)) - set(names(after))
+    kept = [n for n in names(after) if "knee" in REGISTRY[n].flags]
     assert len(names(after, "main")) >= 2
+    assert all(f"Kept {n}" in after.summary for n in kept)
+    assert dropped or kept or "Swapped" in after.summary
+
+
+def test_no_bar_removes_every_barbell_and_bar_move():
+    before = lower_body(include="front squat")
+    assert "Barbell Back Squat" in names(before)
+
+    after = adjust_lower(before, "without the bar")
+
+    assert not tools(after) & {"barbell", "bar"}
+
+
+def test_every_move_needing_equipment_has_gear():
+    assert [m.name for m in MOVES if m.equip == "gym" and not m.gear] == []
+
+
+def test_no_machines_removes_the_rower():
+    draft = build(include="easy rowing")
+    assert "Easy Rowing" in names(draft)
+
+    after = adjust(draft, "no machines")
+
+    assert "Easy Rowing" not in names(after)
+    assert "machine" not in tools(after)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["my back's tight", "back tightness", "my back is on fire", "tightness in my lower back"],
+)
+def test_more_back_phrasings(text):
+    assert "back" in _flags_in(text)
+
+
+def test_back_complaint_never_swaps_a_hinge_for_a_back_flagged_move():
+    before = lower_body(include="romanian deadlift")
+    assert "back" in flags(before)
+
+    after = adjust_lower(before, "my lower back is tight")
+
+    assert "back" not in flags(after)
+
+
+def test_unrecognised_requests_say_so():
+    after = adjust(build(), "surprise me")
+
+    assert "couldn't match" in after.summary

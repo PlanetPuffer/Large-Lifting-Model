@@ -22,38 +22,40 @@ class Move:
 
 # Gym kit by name; dumbbell, band and rope moves are covered by their equip class.
 GEAR = {
-    "Barbell Back Squat": "barbell",
-    "Front Squat": "barbell",
-    "Box Squat": "barbell",
+    "Barbell Back Squat": "barbell bar",
+    "Front Squat": "barbell bar",
+    "Box Squat": "barbell bar",
     "Leg Press": "machine",
-    "Conventional Deadlift": "barbell",
-    "Romanian Deadlift": "barbell",
-    "Hip Thrust": "barbell",
+    "Conventional Deadlift": "barbell bar",
+    "Romanian Deadlift": "barbell bar",
+    "Hip Thrust": "barbell bar",
     "Leg Curl": "machine",
     "Leg Extension": "machine",
-    "Barbell Bench Press": "barbell",
+    "Barbell Bench Press": "barbell bar",
     "Machine Chest Press": "machine",
     "Cable Fly": "cable",
-    "Overhead Press": "barbell",
-    "Landmine Press": "barbell",
-    "Barbell Row": "barbell",
+    "Overhead Press": "barbell bar",
+    "Landmine Press": "barbell bar",
+    "Barbell Row": "barbell bar",
     "Lat Pulldown": "cable machine",
     "Seated Cable Row": "cable machine",
-    "Pull-Up": "bar",
+    "Pull-Up": "pullup bar",
     "Face Pull": "cable",
     "Triceps Rope Pushdown": "cable",
-    "Hanging Knee Raise": "bar",
+    "Hanging Knee Raise": "pullup bar",
     "Ab Wheel Rollout": "wheel",
     "Cable Crunch": "cable",
     "Sled Push": "sled",
     "Battle Rope Slam": "rope",
-    "Rowing Machine Sprint": "machine",
+    "Rowing Machine Sprint": "machine rower",
     "Assault Bike Sprint": "machine bike",
     "Treadmill Run": "machine treadmill",
     "Incline Treadmill Walk": "machine treadmill",
     "Stationary Bike Ride": "machine bike",
-    "Rowing Machine Steady Row": "machine",
+    "Rowing Machine Steady Row": "machine rower",
     "Elliptical Ride": "machine",
+    "Easy Bike Spin": "machine bike",
+    "Easy Rowing": "machine rower",
 }
 
 
@@ -140,6 +142,7 @@ MOVES = [
         "hinge",
         "dumbbell",
         "Push your hips back until you feel the hamstrings load.",
+        "back",
     ),
     _m(
         "Dumbbell Hip Thrust",
@@ -499,6 +502,7 @@ MOVES = [
         "c_lower",
         "body",
         "Step wide to the side, sink your hips, reach across.",
+        "knee",
         per_side=True,
     ),
     _m("Skater Hop", "c_lower", "body", "Bound side to side and stick each landing.", "jump knee"),
@@ -515,10 +519,14 @@ MOVES = [
         "c_lower",
         "body",
         "Sit into a squat, stand and reach tall overhead.",
-        "shoulder",
+        "shoulder knee",
     ),
     _m(
-        "Sled Push", "c_lower", "gym", "Low hips, long steps, drive through the balls of your feet."
+        "Sled Push",
+        "c_lower",
+        "gym",
+        "Low hips, long steps, drive through the balls of your feet.",
+        "knee",
     ),
     # Conditioning: upper
     _m(
@@ -612,14 +620,14 @@ MOVES = [
         "c_full",
         "body",
         "Stay light on your feet and fully extend your arms.",
-        "jump",
+        "jump knee",
     ),
     _m(
         "High Knees",
         "c_full",
         "body",
         "Drive the knees to hip height and pump your arms.",
-        "jump",
+        "jump knee",
         timed=30,
     ),
     _m("Step Jack", "c_full", "body", "Step wide one foot at a time with a full arm sweep."),
@@ -1115,6 +1123,7 @@ MOVES = [
     ),
 ]
 
+GEAR_WORDS = frozenset().union(*(m.tools for m in MOVES))
 REGISTRY = {move.name: move for move in MOVES}
 assert len(REGISTRY) == len(MOVES), "duplicate move name"
 assert GEAR.keys() <= REGISTRY.keys(), "gear for an unknown move"
