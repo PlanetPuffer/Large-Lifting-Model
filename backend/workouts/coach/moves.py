@@ -11,13 +11,61 @@ class Move:
     tier: str = "c"  # "c" compound or primary, "a" accessory
     timed: int = 0  # default hold or work seconds; 0 means counted in reps
     per_side: bool = False
+    gear: frozenset = frozenset()
+
+    @property
+    def tools(self):
+        """Everything a request could name as equipment: the kit class plus the gear."""
+        own = {self.equip} - {"gym", "body"}
+        return self.gear | own
+
+
+# Gym kit by name; dumbbell, band and rope moves are covered by their equip class.
+GEAR = {
+    "Barbell Back Squat": "barbell bar",
+    "Front Squat": "barbell bar",
+    "Box Squat": "barbell bar",
+    "Leg Press": "machine",
+    "Conventional Deadlift": "barbell bar",
+    "Romanian Deadlift": "barbell bar",
+    "Hip Thrust": "barbell bar",
+    "Leg Curl": "machine",
+    "Leg Extension": "machine",
+    "Barbell Bench Press": "barbell bar",
+    "Machine Chest Press": "machine",
+    "Cable Fly": "cable",
+    "Overhead Press": "barbell bar",
+    "Landmine Press": "barbell bar",
+    "Barbell Row": "barbell bar",
+    "Lat Pulldown": "cable machine",
+    "Seated Cable Row": "cable machine",
+    "Pull-Up": "pullup bar",
+    "Face Pull": "cable",
+    "Triceps Rope Pushdown": "cable",
+    "Hanging Knee Raise": "pullup bar",
+    "Ab Wheel Rollout": "wheel",
+    "Cable Crunch": "cable",
+    "Sled Push": "sled",
+    "Battle Rope Slam": "rope",
+    "Rowing Machine Sprint": "machine rower",
+    "Assault Bike Sprint": "machine bike",
+    "Treadmill Run": "machine treadmill",
+    "Incline Treadmill Walk": "machine treadmill",
+    "Stationary Bike Ride": "machine bike",
+    "Rowing Machine Steady Row": "machine rower",
+    "Elliptical Ride": "machine",
+    "Easy Bike Spin": "machine bike",
+    "Easy Rowing": "machine rower",
+}
 
 
 def _m(name, pattern, equip, cue, flags="", tier="c", timed=0, per_side=False):
-    return Move(name, pattern, equip, cue, frozenset(flags.split()), tier, timed, per_side)
+    gear = frozenset(GEAR.get(name, "").split())
+    return Move(name, pattern, equip, cue, frozenset(flags.split()), tier, timed, per_side, gear)
 
 
 # equip: gym, dumbbell, band, rope, body. flags: jump, knee, shoulder, back.
+# Knee flag: any move that loads a bent knee (squats, lunges, step-ups, wall sit, leg press).
 MOVES = [
     # Lifting: squat
     _m(
@@ -33,12 +81,14 @@ MOVES = [
         "squat",
         "gym",
         "Sit back onto the box under control, pause, then stand without rocking.",
+        "knee",
     ),
     _m(
         "Leg Press",
         "squat",
         "gym",
         "Feet shoulder-width, lower until your hips just start to tuck, then press.",
+        "knee",
     ),
     _m(
         "Goblet Squat",
@@ -66,6 +116,7 @@ MOVES = [
         "squat",
         "body",
         "Back flat on the wall, thighs parallel, press your heels down.",
+        "knee",
         timed=40,
     ),
     # Lifting: hinge
@@ -91,6 +142,7 @@ MOVES = [
         "hinge",
         "dumbbell",
         "Push your hips back until you feel the hamstrings load.",
+        "back",
     ),
     _m(
         "Dumbbell Hip Thrust",
@@ -124,6 +176,7 @@ MOVES = [
         "lunge",
         "dumbbell",
         "Step back softly and keep your front shin vertical.",
+        "knee",
         per_side=True,
     ),
     _m(
@@ -449,6 +502,7 @@ MOVES = [
         "c_lower",
         "body",
         "Step wide to the side, sink your hips, reach across.",
+        "knee",
         per_side=True,
     ),
     _m("Skater Hop", "c_lower", "body", "Bound side to side and stick each landing.", "jump knee"),
@@ -465,10 +519,14 @@ MOVES = [
         "c_lower",
         "body",
         "Sit into a squat, stand and reach tall overhead.",
-        "shoulder",
+        "shoulder knee",
     ),
     _m(
-        "Sled Push", "c_lower", "gym", "Low hips, long steps, drive through the balls of your feet."
+        "Sled Push",
+        "c_lower",
+        "gym",
+        "Low hips, long steps, drive through the balls of your feet.",
+        "knee",
     ),
     # Conditioning: upper
     _m(
@@ -562,14 +620,14 @@ MOVES = [
         "c_full",
         "body",
         "Stay light on your feet and fully extend your arms.",
-        "jump",
+        "jump knee",
     ),
     _m(
         "High Knees",
         "c_full",
         "body",
         "Drive the knees to hip height and pump your arms.",
-        "jump",
+        "jump knee",
         timed=30,
     ),
     _m("Step Jack", "c_full", "body", "Step wide one foot at a time with a full arm sweep."),
@@ -1065,8 +1123,10 @@ MOVES = [
     ),
 ]
 
+GEAR_WORDS = frozenset().union(*(m.tools for m in MOVES))
 REGISTRY = {move.name: move for move in MOVES}
 assert len(REGISTRY) == len(MOVES), "duplicate move name"
+assert GEAR.keys() <= REGISTRY.keys(), "gear for an unknown move"
 
 AVAILABLE = {
     "full_gym": {"gym", "dumbbell", "band", "rope", "body"},
