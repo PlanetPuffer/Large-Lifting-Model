@@ -1,3 +1,7 @@
+import os
+import subprocess
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -494,3 +498,26 @@ def test_a_bare_gear_phrase_removes_the_whole_class():
     after = adjust(before, "no bar")
 
     assert not tools(after) & {"bar", "barbell"}
+
+
+def test_the_same_request_gives_the_same_workout_in_every_process():
+    # String hashing is salted per process, so this catches iteration over sets of names.
+    script = (
+        "from types import SimpleNamespace\n"
+        "from workouts.coach import DemoCoach\n"
+        f"request = {REQUEST!r}\n"
+        "profile = SimpleNamespace(injuries='', favourite_type='strength', goal='')\n"
+        "print(DemoCoach().generate(profile, request, []).model_dump_json())\n"
+    )
+    outputs = {
+        subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=Path(__file__).resolve().parent.parent,
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        for seed in ("1", "2", "3", "4")
+    }
+    assert len(outputs) == 1

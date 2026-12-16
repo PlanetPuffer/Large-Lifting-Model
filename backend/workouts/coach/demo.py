@@ -355,7 +355,7 @@ def _build_main(plan, budget):
     max_n = 12 if plan.style == "cond" else 10
     for strict in (wtype == "strength", False):
         plan_used = set(plan.used)
-        queues = {p: plan.queue(p, strict) for p in set(patterns)}
+        queues = {p: plan.queue(p, strict) for p in dict.fromkeys(patterns)}
         main, spent, turn = [], 0, 0
         for move in _included_first(plan):
             main.append(_main_rx(move, wtype, plan.difficulty, plan.length))
