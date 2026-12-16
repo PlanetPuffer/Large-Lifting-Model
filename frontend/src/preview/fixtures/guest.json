@@ -1,0 +1,1792 @@
+{
+  "anchor": "2026-01-15T12:00:00+00:00",
+  "profile": {
+    "date_of_birth": "1997-01-01",
+    "email": "guest-preview@demo.local",
+    "experience": "intermediate",
+    "favourite_type": "hypertrophy",
+    "first_name": "Alex",
+    "gender": "other",
+    "goal": "Build strength for a first powerlifting meet",
+    "height_cm": 178.0,
+    "injuries": "Old left shoulder strain",
+    "last_name": "Rivera",
+    "notes": "",
+    "onboarded": true,
+    "weight_kg": 82.0
+  },
+  "recommendation": {
+    "headline": "Lower body hypertrophy, 45 minutes",
+    "kind": "personal",
+    "reason": "Your last session was Upper-Body Hypertrophy yesterday, which you rated 4/5, so today steps up a level.",
+    "request": {
+      "difficulty": "hard",
+      "equipment": "full_gym",
+      "exclude": "",
+      "include": "",
+      "length_minutes": 45,
+      "notes": "",
+      "target_area": "lower body",
+      "workout_type": "hypertrophy"
+    }
+  },
+  "starter": {
+    "headline": "Start with a 30-minute full-body hypertrophy session",
+    "kind": "starter",
+    "reason": "A short, equipment-free session is an easy first workout to log. It fits your goal: Build strength for a first powerlifting meet.",
+    "request": {
+      "difficulty": "medium",
+      "equipment": "bodyweight",
+      "exclude": "",
+      "include": "",
+      "length_minutes": 30,
+      "notes": "Work around: Old left shoulder strain",
+      "target_area": "",
+      "workout_type": "hypertrophy"
+    }
+  },
+  "user": {
+    "email": "guest-preview@demo.local",
+    "first_name": "Alex",
+    "is_guest": true,
+    "last_name": "Rivera"
+  },
+  "workouts": [
+    {
+      "actual_minutes": 52,
+      "comments": "",
+      "completed_at": "2026-01-14T09:57:00Z",
+      "created": "2026-01-14T09:00:00Z",
+      "id": 1,
+      "rating": 4,
+      "request": {
+        "difficulty": "medium",
+        "equipment": "full_gym",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 50,
+        "notes": "",
+        "target_area": "upper body",
+        "workout_type": "hypertrophy"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2026-01-14T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Long relaxed strokes with the legs doing the work.",
+              "duration_seconds": 120,
+              "name": "Easy Rowing",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Start small and gradually make them bigger, forward and back.",
+              "duration_seconds": 30,
+              "name": "Arm Circles",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Open your chest toward the ceiling and rotate from the mid-back.",
+              "duration_seconds": 40,
+              "name": "Thoracic Rotations",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Press smoothly and keep your shoulders down and back.",
+              "duration_seconds": null,
+              "name": "Machine Chest Press",
+              "reps": "10",
+              "rest_seconds": 75,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Pull your elbows down to your ribs, chest up to meet the bar.",
+              "duration_seconds": null,
+              "name": "Lat Pulldown",
+              "reps": "10",
+              "rest_seconds": 75,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Press up and forward along the arc of the bar, ribs stacked.",
+              "duration_seconds": null,
+              "name": "Landmine Press",
+              "reps": "10",
+              "rest_seconds": 75,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Sit tall, drive your elbows back, pause with shoulder blades together.",
+              "duration_seconds": null,
+              "name": "Seated Cable Row",
+              "reps": "10",
+              "rest_seconds": 75,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Soft elbows, hug a barrel and squeeze at the centre.",
+              "duration_seconds": null,
+              "name": "Cable Fly",
+              "reps": "12-15",
+              "rest_seconds": 60,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Elbows locked at your sides, spread the rope at the bottom.",
+              "duration_seconds": null,
+              "name": "Triceps Rope Pushdown",
+              "reps": "12-15",
+              "rest_seconds": 60,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Lead with your elbows to just below shoulder height.",
+              "duration_seconds": null,
+              "name": "Dumbbell Lateral Raise",
+              "reps": "12-15",
+              "rest_seconds": 60,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Body in one line from head to heels, chest to the floor.",
+              "duration_seconds": null,
+              "name": "Push-Up",
+              "reps": "10",
+              "rest_seconds": 75,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Ear to shoulder with a light hand on the head.",
+              "duration_seconds": 30,
+              "name": "Upper Trap Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Rest your forearms on your thighs and let your breath slow down.",
+              "duration_seconds": 45,
+              "name": "Easy Forward Fold",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Hands on a wall, sink your chest and hips back.",
+              "duration_seconds": 40,
+              "name": "Lat Stretch on a Wall",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Sets of 10 close to failure with short rests for muscle growth. 8 exercises, about 45 minutes. Works around your shoulder issue.",
+          "title": "Upper-Body Hypertrophy"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 64,
+      "comments": "",
+      "completed_at": "2026-01-12T10:09:00Z",
+      "created": "2026-01-12T09:00:00Z",
+      "id": 2,
+      "rating": 5,
+      "request": {
+        "difficulty": "hard",
+        "equipment": "full_gym",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 60,
+        "notes": "",
+        "target_area": "lower body",
+        "workout_type": "strength"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2026-01-12T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Keep the resistance low and gradually pick up speed.",
+              "duration_seconds": 180,
+              "name": "Easy Bike Spin",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Hold a wall and swing the leg loosely front to back.",
+              "duration_seconds": 40,
+              "name": "Leg Swings",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Hands on hips, push the hips back and keep a flat back.",
+              "duration_seconds": 40,
+              "name": "Bodyweight Hip Hinge",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Feet shoulder-width, lower until your hips just start to tuck, then press.",
+              "duration_seconds": null,
+              "name": "Leg Press",
+              "reps": "3",
+              "rest_seconds": 180,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Soft knees, hips back, bar slides down your thighs.",
+              "duration_seconds": null,
+              "name": "Romanian Deadlift",
+              "reps": "3",
+              "rest_seconds": 180,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Keep your hips still as you lift each knee in turn.",
+              "duration_seconds": null,
+              "name": "Glute Bridge March",
+              "reps": "3",
+              "rest_seconds": 180,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Heel down, lean into the wall and keep the back leg straight.",
+              "duration_seconds": 30,
+              "name": "Standing Calf Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Inhale for four, hold four, exhale four, hold four.",
+              "duration_seconds": 60,
+              "name": "Box Breathing",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Knees together and hips tucked, pull the heel toward your glute.",
+              "duration_seconds": 30,
+              "name": "Standing Quad Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Heavy triples with full recoveries; every rep should be sharp. 3 exercises, about 55 minutes. Works around your shoulder issue.",
+          "title": "Lower-Body Strength"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 20,
+      "comments": "",
+      "completed_at": "2026-01-11T09:25:00Z",
+      "created": "2026-01-11T09:00:00Z",
+      "id": 3,
+      "rating": 4,
+      "request": {
+        "difficulty": "easy",
+        "equipment": "bodyweight",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 20,
+        "notes": "",
+        "target_area": "",
+        "workout_type": "mobility"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2026-01-11T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Pump your arms and lift your knees until you feel warm.",
+              "duration_seconds": 60,
+              "name": "March in Place",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Hold a wall and swing the leg loosely front to back.",
+              "duration_seconds": 40,
+              "name": "Leg Swings",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Sit between your heels, elbows push the knees out.",
+              "duration_seconds": 40,
+              "name": "Deep Squat Hold",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Keep forearms on the wall and slide up without shrugging.",
+              "duration_seconds": 30,
+              "name": "Scapular Wall Slide",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Move slowly and sync each breath with the spine.",
+              "duration_seconds": 40,
+              "name": "Cat-Cow",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Drive the knee over your toes with the heel glued down.",
+              "duration_seconds": 30,
+              "name": "Ankle Rock",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Hand behind your head, rotate and follow your elbow with your eyes.",
+              "duration_seconds": 30,
+              "name": "Thoracic Spine Rotation",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Shoulders flat, let your knees fall to one side and breathe.",
+              "duration_seconds": 40,
+              "name": "Supine Twist",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "One leg out wide, sit back to your heels and keep a flat back.",
+              "duration_seconds": 40,
+              "name": "Adductor Rock-Back",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Drop your ear to your shoulder and breathe slowly.",
+              "duration_seconds": 30,
+              "name": "Neck Release",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Sit back to your heels and let your forehead rest down.",
+              "duration_seconds": 40,
+              "name": "Child's Pose",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Sit tall and rotate both knees side to side without using your hands.",
+              "duration_seconds": 40,
+              "name": "90/90 Hip Switch",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Inhale for four, hold four, exhale four, hold four.",
+              "duration_seconds": 60,
+              "name": "Box Breathing",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Gentle holds to open up stiff areas. 10 stretches, about 20 minutes. Works around your shoulder issue.",
+          "title": "Full-Body Mobility Flow"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 38,
+      "comments": "",
+      "completed_at": "2026-01-09T09:43:00Z",
+      "created": "2026-01-09T09:00:00Z",
+      "id": 4,
+      "rating": 3,
+      "request": {
+        "difficulty": "medium",
+        "equipment": "dumbbells",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 35,
+        "notes": "",
+        "target_area": "full body",
+        "workout_type": "circuit"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2026-01-09T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Stay light on your feet and let your heart rate climb gradually.",
+              "duration_seconds": 45,
+              "name": "Easy Jog in Place",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Start small and gradually make them bigger, forward and back.",
+              "duration_seconds": 30,
+              "name": "Arm Circles",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Drive the knee forward over your toes and keep your heel down.",
+              "duration_seconds": 40,
+              "name": "Ankle Mobility Rock",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Hinge back and snap your hips; your arms just guide the weight.",
+              "duration_seconds": null,
+              "name": "Dumbbell Swing",
+              "reps": "12",
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Step wide to the side, sink your hips, reach across.",
+              "duration_seconds": null,
+              "name": "Lateral Skater Step",
+              "reps": "12 each side",
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Chest to the floor, lift your hands, then press back up.",
+              "duration_seconds": null,
+              "name": "Hand-Release Push-Up",
+              "reps": "12",
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Shoulders over wrists, drive the knees in fast.",
+              "duration_seconds": 30,
+              "name": "Mountain Climber",
+              "reps": null,
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Lift your knee to hip height and drive the opposite arm.",
+              "duration_seconds": 30,
+              "name": "Marching Knee Drive",
+              "reps": null,
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Bound side to side and stick each landing.",
+              "duration_seconds": null,
+              "name": "Skater Hop",
+              "reps": "12",
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Stay on the balls of your feet and rotate from the hips.",
+              "duration_seconds": 30,
+              "name": "Shadow Boxing Combo",
+              "reps": null,
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Step back, then drive the knee up and balance for a beat.",
+              "duration_seconds": null,
+              "name": "Reverse Lunge to Knee Drive",
+              "reps": "12 each side",
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Ear to shoulder with a light hand on the head.",
+              "duration_seconds": 30,
+              "name": "Upper Trap Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Tuck your pelvis and shift forward until the front of your hip stretches.",
+              "duration_seconds": 40,
+              "name": "Half-Kneeling Hip Flexor Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Steady rounds that keep your heart rate up while you build strength. 8 exercises, about 30 minutes. Works around your shoulder issue.",
+          "title": "Full-Body Circuit"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 55,
+      "comments": "",
+      "completed_at": "2026-01-07T10:00:00Z",
+      "created": "2026-01-07T09:00:00Z",
+      "id": 5,
+      "rating": 4,
+      "request": {
+        "difficulty": "medium",
+        "equipment": "full_gym",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 55,
+        "notes": "",
+        "target_area": "upper body",
+        "workout_type": "strength"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2026-01-07T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Long relaxed strokes with the legs doing the work.",
+              "duration_seconds": 120,
+              "name": "Easy Rowing",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Straight arms and shoulder blades together.",
+              "duration_seconds": 40,
+              "name": "Band Pull-Aparts",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Open your chest toward the ceiling and rotate from the mid-back.",
+              "duration_seconds": 40,
+              "name": "Thoracic Rotations",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Press smoothly and keep your shoulders down and back.",
+              "duration_seconds": null,
+              "name": "Machine Chest Press",
+              "reps": "5",
+              "rest_seconds": 150,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Sit tall, drive your elbows back, pause with shoulder blades together.",
+              "duration_seconds": null,
+              "name": "Seated Cable Row",
+              "reps": "5",
+              "rest_seconds": 150,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Press up and forward along the arc of the bar, ribs stacked.",
+              "duration_seconds": null,
+              "name": "Landmine Press",
+              "reps": "5",
+              "rest_seconds": 150,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Hinge to about 45 degrees and pull the bar to your belly button.",
+              "duration_seconds": null,
+              "name": "Barbell Row",
+              "reps": "5",
+              "rest_seconds": 150,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Hands on a wall, sink your chest and hips back.",
+              "duration_seconds": 40,
+              "name": "Lat Stretch on a Wall",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Rest your forearms on your thighs and let your breath slow down.",
+              "duration_seconds": 45,
+              "name": "Easy Forward Fold",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Ear to shoulder with a light hand on the head.",
+              "duration_seconds": 30,
+              "name": "Upper Trap Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Heavy sets of five with long rests to build maximal strength. 4 exercises, about 50 minutes. Works around your shoulder issue.",
+          "title": "Upper-Body Strength"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 28,
+      "comments": "",
+      "completed_at": "2026-01-06T09:33:00Z",
+      "created": "2026-01-06T09:00:00Z",
+      "id": 13,
+      "rating": 4,
+      "request": {
+        "difficulty": "hard",
+        "equipment": "bodyweight",
+        "exclude": "",
+        "include": "jump squat, high knees",
+        "length_minutes": 30,
+        "notes": "",
+        "target_area": "full body",
+        "workout_type": "hiit"
+      },
+      "selected_version": 1,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2026-01-06T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Stay light on your feet and let your heart rate climb gradually.",
+              "duration_seconds": 45,
+              "name": "Easy Jog in Place",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Start small and gradually make them bigger, forward and back.",
+              "duration_seconds": 30,
+              "name": "Arm Circles",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Land softly on mid-foot and reset between reps.",
+              "duration_seconds": 45,
+              "name": "Jump Squat",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Drive the knees to hip height and pump your arms.",
+              "duration_seconds": 45,
+              "name": "High Knees",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Step wide one foot at a time with a full arm sweep.",
+              "duration_seconds": 45,
+              "name": "Step Jack",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Step back, then drive the knee up and balance for a beat.",
+              "duration_seconds": 45,
+              "name": "Reverse Lunge to Knee Drive",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Chest to the floor, lift your hands, then press back up.",
+              "duration_seconds": 45,
+              "name": "Hand-Release Push-Up",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Ear to shoulder with a light hand on the head.",
+              "duration_seconds": 30,
+              "name": "Upper Trap Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Cross your ankle over the knee and sit back until you feel the hip.",
+              "duration_seconds": 40,
+              "name": "Figure-Four Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "All-out intervals with short recoveries. 5 exercises, about 25 minutes. Works around your shoulder issue.",
+          "title": "Full-Body HIIT"
+        },
+        {
+          "based_on": 0,
+          "change_request": "no jumping",
+          "created": "2026-01-06T09:02:00+00:00",
+          "exercises": [
+            {
+              "cue": "Stay light on your feet and let your heart rate climb gradually.",
+              "duration_seconds": 45,
+              "name": "Easy Jog in Place",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Start small and gradually make them bigger, forward and back.",
+              "duration_seconds": 30,
+              "name": "Arm Circles",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Sit back, chest up, full depth at a steady pace.",
+              "duration_seconds": 45,
+              "name": "Bodyweight Squat",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Lift your knee to hip height and drive the opposite arm.",
+              "duration_seconds": 45,
+              "name": "Marching Knee Drive",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Step wide one foot at a time with a full arm sweep.",
+              "duration_seconds": 45,
+              "name": "Step Jack",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Step back, then drive the knee up and balance for a beat.",
+              "duration_seconds": 45,
+              "name": "Reverse Lunge to Knee Drive",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Chest to the floor, lift your hands, then press back up.",
+              "duration_seconds": 45,
+              "name": "Hand-Release Push-Up",
+              "reps": null,
+              "rest_seconds": 15,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Ear to shoulder with a light hand on the head.",
+              "duration_seconds": 30,
+              "name": "Upper Trap Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Cross your ankle over the knee and sit back until you feel the hip.",
+              "duration_seconds": 40,
+              "name": "Figure-Four Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 1,
+          "summary": "Swapped Jump Squat and High Knees for Bodyweight Squat and Marching Knee Drive.",
+          "title": "Full-Body HIIT"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 32,
+      "comments": "",
+      "completed_at": "2026-01-04T09:37:00Z",
+      "created": "2026-01-04T09:00:00Z",
+      "id": 6,
+      "rating": 3,
+      "request": {
+        "difficulty": "easy",
+        "equipment": "full_gym",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 30,
+        "notes": "",
+        "target_area": "",
+        "workout_type": "cardio"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2026-01-04T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Long relaxed strokes with the legs doing the work.",
+              "duration_seconds": 120,
+              "name": "Easy Rowing",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Lift the knee, rotate it out and step through.",
+              "duration_seconds": 40,
+              "name": "Walking Hip Opener",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Walk tall at a 8-12 percent incline and do not hold the rails.",
+              "duration_seconds": 510,
+              "name": "Incline Treadmill Walk",
+              "reps": null,
+              "rest_seconds": 30,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Keep the cadence near 85 and resistance moderate.",
+              "duration_seconds": 510,
+              "name": "Stationary Bike Ride",
+              "reps": null,
+              "rest_seconds": 30,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Stand tall and push and pull the handles evenly.",
+              "duration_seconds": 510,
+              "name": "Elliptical Ride",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Tuck your pelvis and shift forward until the front of your hip stretches.",
+              "duration_seconds": 40,
+              "name": "Half-Kneeling Hip Flexor Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Inhale for four, hold four, exhale four, hold four.",
+              "duration_seconds": 60,
+              "name": "Box Breathing",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Conversational pace throughout to build your aerobic base. 3 blocks, about 30 minutes. Works around your shoulder issue.",
+          "title": "Easy Aerobic Cardio"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 61,
+      "comments": "",
+      "completed_at": "2026-01-02T10:06:00Z",
+      "created": "2026-01-02T09:00:00Z",
+      "id": 7,
+      "rating": 5,
+      "request": {
+        "difficulty": "hard",
+        "equipment": "full_gym",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 60,
+        "notes": "",
+        "target_area": "lower body",
+        "workout_type": "strength"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2026-01-02T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Keep the resistance low and gradually pick up speed.",
+              "duration_seconds": 180,
+              "name": "Easy Bike Spin",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Hold a wall and swing the leg loosely front to back.",
+              "duration_seconds": 40,
+              "name": "Leg Swings",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Hands on hips, push the hips back and keep a flat back.",
+              "duration_seconds": 40,
+              "name": "Bodyweight Hip Hinge",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Feet shoulder-width, lower until your hips just start to tuck, then press.",
+              "duration_seconds": null,
+              "name": "Leg Press",
+              "reps": "3",
+              "rest_seconds": 180,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Soft knees, hips back, bar slides down your thighs.",
+              "duration_seconds": null,
+              "name": "Romanian Deadlift",
+              "reps": "3",
+              "rest_seconds": 180,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Keep your hips still as you lift each knee in turn.",
+              "duration_seconds": null,
+              "name": "Glute Bridge March",
+              "reps": "3",
+              "rest_seconds": 180,
+              "section": "main",
+              "sets": 5
+            },
+            {
+              "cue": "Heel down, lean into the wall and keep the back leg straight.",
+              "duration_seconds": 30,
+              "name": "Standing Calf Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Inhale for four, hold four, exhale four, hold four.",
+              "duration_seconds": 60,
+              "name": "Box Breathing",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Knees together and hips tucked, pull the heel toward your glute.",
+              "duration_seconds": 30,
+              "name": "Standing Quad Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Heavy triples with full recoveries; every rep should be sharp. 3 exercises, about 55 minutes. Works around your shoulder issue.",
+          "title": "Lower-Body Strength"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 22,
+      "comments": "",
+      "completed_at": "2025-12-30T09:27:00Z",
+      "created": "2025-12-30T09:00:00Z",
+      "id": 8,
+      "rating": 2,
+      "request": {
+        "difficulty": "medium",
+        "equipment": "bodyweight",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 25,
+        "notes": "",
+        "target_area": "full body",
+        "workout_type": "hiit"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2025-12-30T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Pump your arms and lift your knees until you feel warm.",
+              "duration_seconds": 60,
+              "name": "March in Place",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Start small and gradually make them bigger, forward and back.",
+              "duration_seconds": 30,
+              "name": "Arm Circles",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Stay light on your feet and fully extend your arms.",
+              "duration_seconds": 40,
+              "name": "Jumping Jack",
+              "reps": null,
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Step back, then drive the knee up and balance for a beat.",
+              "duration_seconds": 40,
+              "name": "Reverse Lunge to Knee Drive",
+              "reps": null,
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Chest to the floor, lift your hands, then press back up.",
+              "duration_seconds": 40,
+              "name": "Hand-Release Push-Up",
+              "reps": null,
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Shoulders over wrists, drive the knees in fast.",
+              "duration_seconds": 40,
+              "name": "Mountain Climber",
+              "reps": null,
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Drive the knees to hip height and pump your arms.",
+              "duration_seconds": 40,
+              "name": "High Knees",
+              "reps": null,
+              "rest_seconds": 20,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Ear to shoulder with a light hand on the head.",
+              "duration_seconds": 30,
+              "name": "Upper Trap Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Tuck your pelvis and shift forward until the front of your hip stretches.",
+              "duration_seconds": 40,
+              "name": "Half-Kneeling Hip Flexor Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Intervals of hard work with brief recoveries. 5 exercises, about 25 minutes. Works around your shoulder issue.",
+          "title": "Full-Body HIIT"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 47,
+      "comments": "",
+      "completed_at": "2025-12-27T09:52:00Z",
+      "created": "2025-12-27T09:00:00Z",
+      "id": 9,
+      "rating": 4,
+      "request": {
+        "difficulty": "medium",
+        "equipment": "dumbbells",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 45,
+        "notes": "",
+        "target_area": "arms",
+        "workout_type": "hypertrophy"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2025-12-27T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Stay light on your feet and let your heart rate climb gradually.",
+              "duration_seconds": 45,
+              "name": "Easy Jog in Place",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Open your chest toward the ceiling and rotate from the mid-back.",
+              "duration_seconds": 40,
+              "name": "Thoracic Rotations",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Start small and gradually make them bigger, forward and back.",
+              "duration_seconds": 30,
+              "name": "Arm Circles",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Neutral grip, lower for three seconds.",
+              "duration_seconds": null,
+              "name": "Hammer Curl",
+              "reps": "12-15",
+              "rest_seconds": 60,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Pause your triceps on the floor, then press without flaring.",
+              "duration_seconds": null,
+              "name": "Dumbbell Floor Press",
+              "reps": "10",
+              "rest_seconds": 75,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Flat back, pull the weight to your hip, no twisting.",
+              "duration_seconds": null,
+              "name": "One-Arm Dumbbell Row",
+              "reps": "10 each side",
+              "rest_seconds": 75,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Elbows pinned to your sides, no swinging.",
+              "duration_seconds": null,
+              "name": "Dumbbell Biceps Curl",
+              "reps": "12-15",
+              "rest_seconds": 60,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Lead with your elbows to just below shoulder height.",
+              "duration_seconds": null,
+              "name": "Dumbbell Lateral Raise",
+              "reps": "12-15",
+              "rest_seconds": 60,
+              "section": "main",
+              "sets": 2
+            },
+            {
+              "cue": "Body in one line from head to heels, chest to the floor.",
+              "duration_seconds": null,
+              "name": "Push-Up",
+              "reps": "10",
+              "rest_seconds": 75,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Chest on the bench, pull elbows past your ribs.",
+              "duration_seconds": null,
+              "name": "Chest-Supported Dumbbell Row",
+              "reps": "10",
+              "rest_seconds": 75,
+              "section": "main",
+              "sets": 3
+            },
+            {
+              "cue": "Ear to shoulder with a light hand on the head.",
+              "duration_seconds": 30,
+              "name": "Upper Trap Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Rest your forearms on your thighs and let your breath slow down.",
+              "duration_seconds": 45,
+              "name": "Easy Forward Fold",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Hands on a wall, sink your chest and hips back.",
+              "duration_seconds": 40,
+              "name": "Lat Stretch on a Wall",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Sets of 10 close to failure with short rests for muscle growth. 7 exercises, about 40 minutes. Works around your shoulder issue.",
+          "title": "Arm and Shoulder Hypertrophy"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 30,
+      "comments": "",
+      "completed_at": "2025-12-24T09:35:00Z",
+      "created": "2025-12-24T09:00:00Z",
+      "id": 10,
+      "rating": 5,
+      "request": {
+        "difficulty": "easy",
+        "equipment": "bodyweight",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 30,
+        "notes": "",
+        "target_area": "",
+        "workout_type": "yoga"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2025-12-24T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Shoulders flat, let your knees fall to one side and breathe.",
+              "duration_seconds": 45,
+              "name": "Supine Twist",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Sit back to your heels and let your forehead rest down.",
+              "duration_seconds": 45,
+              "name": "Child's Pose",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Lengthen the side body, stack your shoulders and keep your legs strong.",
+              "duration_seconds": 90,
+              "name": "Triangle Pose",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Hinge from the hips and keep your spine long.",
+              "duration_seconds": 110,
+              "name": "Seated Forward Fold",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Square your hips and fold forward over your front shin.",
+              "duration_seconds": 110,
+              "name": "Pigeon Pose",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Lift your chest, extend your legs and keep your spine long.",
+              "duration_seconds": 50,
+              "name": "Boat Pose",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Front knee stacked over the ankle, gaze past your fingertips.",
+              "duration_seconds": 90,
+              "name": "Warrior II",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Press through your feet and lift the hips with an even breath.",
+              "duration_seconds": 90,
+              "name": "Bridge Pose",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Press your chest forward, keep your elbows soft and neck long.",
+              "duration_seconds": 90,
+              "name": "Cobra Pose",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Sit back as if into a chair and reach your arms long.",
+              "duration_seconds": 75,
+              "name": "Chair Pose",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Hold your feet and let your knees draw toward your armpits.",
+              "duration_seconds": 90,
+              "name": "Happy Baby",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Sink your hips forward and lift the chest.",
+              "duration_seconds": 90,
+              "name": "Low Lunge",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Move slowly and sync each breath with the spine.",
+              "duration_seconds": 45,
+              "name": "Cat-Cow",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Inhale for four, hold four, exhale four, hold four.",
+              "duration_seconds": 60,
+              "name": "Box Breathing",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Short, supported holds with calm breathing. 10 poses, about 20 minutes. Works around your shoulder issue.",
+          "title": "Full-Body Yoga Flow"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 54,
+      "comments": "",
+      "completed_at": "2025-12-20T09:59:00Z",
+      "created": "2025-12-20T09:00:00Z",
+      "id": 11,
+      "rating": 4,
+      "request": {
+        "difficulty": "medium",
+        "equipment": "full_gym",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 50,
+        "notes": "",
+        "target_area": "full body",
+        "workout_type": "strength"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2025-12-20T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Keep the resistance low and gradually pick up speed.",
+              "duration_seconds": 180,
+              "name": "Easy Bike Spin",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Straight arms and shoulder blades together.",
+              "duration_seconds": 40,
+              "name": "Band Pull-Aparts",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Hold a wall and swing the leg loosely front to back.",
+              "duration_seconds": 40,
+              "name": "Leg Swings",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Feet shoulder-width, lower until your hips just start to tuck, then press.",
+              "duration_seconds": null,
+              "name": "Leg Press",
+              "reps": "5",
+              "rest_seconds": 150,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Press smoothly and keep your shoulders down and back.",
+              "duration_seconds": null,
+              "name": "Machine Chest Press",
+              "reps": "5",
+              "rest_seconds": 150,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Pull the slack out of the bar, then push the floor away.",
+              "duration_seconds": null,
+              "name": "Conventional Deadlift",
+              "reps": "5",
+              "rest_seconds": 150,
+              "section": "main",
+              "sets": 4
+            },
+            {
+              "cue": "Ear to shoulder with a light hand on the head.",
+              "duration_seconds": 30,
+              "name": "Upper Trap Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Knees together and hips tucked, pull the heel toward your glute.",
+              "duration_seconds": 30,
+              "name": "Standing Quad Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Inhale for four, hold four, exhale four, hold four.",
+              "duration_seconds": 60,
+              "name": "Box Breathing",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Heavy sets of five with long rests to build maximal strength. 3 exercises, about 40 minutes. Works around your shoulder issue.",
+          "title": "Full-Body Strength"
+        }
+      ]
+    },
+    {
+      "actual_minutes": 41,
+      "comments": "",
+      "completed_at": "2025-12-15T09:46:00Z",
+      "created": "2025-12-15T09:00:00Z",
+      "id": 12,
+      "rating": 3,
+      "request": {
+        "difficulty": "medium",
+        "equipment": "full_gym",
+        "exclude": "",
+        "include": "",
+        "length_minutes": 40,
+        "notes": "",
+        "target_area": "",
+        "workout_type": "cardio"
+      },
+      "selected_version": 0,
+      "versions": [
+        {
+          "based_on": null,
+          "change_request": null,
+          "created": "2025-12-15T09:00:00+00:00",
+          "exercises": [
+            {
+              "cue": "Keep the resistance low and gradually pick up speed.",
+              "duration_seconds": 180,
+              "name": "Easy Bike Spin",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Hands on hips, push the hips back and keep a flat back.",
+              "duration_seconds": 40,
+              "name": "Bodyweight Hip Hinge",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Open your chest toward the ceiling and rotate from the mid-back.",
+              "duration_seconds": 40,
+              "name": "Thoracic Rotations",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "warmup",
+              "sets": 1
+            },
+            {
+              "cue": "Walk tall at a 8-12 percent incline and do not hold the rails.",
+              "duration_seconds": 510,
+              "name": "Incline Treadmill Walk",
+              "reps": null,
+              "rest_seconds": 30,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Drive with the legs first, finish with the arms.",
+              "duration_seconds": 510,
+              "name": "Rowing Machine Steady Row",
+              "reps": null,
+              "rest_seconds": 30,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Keep the cadence near 85 and resistance moderate.",
+              "duration_seconds": 510,
+              "name": "Stationary Bike Ride",
+              "reps": null,
+              "rest_seconds": 30,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Stand tall and push and pull the handles evenly.",
+              "duration_seconds": 510,
+              "name": "Elliptical Ride",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "main",
+              "sets": 1
+            },
+            {
+              "cue": "Hinge from the hips with a long spine and soft knee.",
+              "duration_seconds": 40,
+              "name": "Seated Hamstring Stretch",
+              "reps": "each side",
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            },
+            {
+              "cue": "Rest your forearms on your thighs and let your breath slow down.",
+              "duration_seconds": 45,
+              "name": "Easy Forward Fold",
+              "reps": null,
+              "rest_seconds": null,
+              "section": "cooldown",
+              "sets": 1
+            }
+          ],
+          "index": 0,
+          "summary": "Steady effort at a pace where you can speak in short sentences. 4 blocks, about 40 minutes. Works around your shoulder issue.",
+          "title": "Steady-State Cardio"
+        }
+      ]
+    }
+  ]
+}

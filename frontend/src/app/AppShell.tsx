@@ -35,7 +35,7 @@ export function AppShell() {
         </div>
       )}
 
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r bg-surface md:flex">
+      <aside className="fixed bottom-0 left-0 top-[var(--banner-h,0px)] z-40 hidden w-64 flex-col border-r bg-surface md:flex">
         <NavLink to="/" aria-label="Large Lifting Model, today" className="m-4 rounded-md p-2">
           <Logo size={36} />
         </NavLink>

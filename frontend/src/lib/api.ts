@@ -33,6 +33,14 @@ export function setSessionExpiredHandler(handler: () => void) {
 
 const SESSION_ENDED = "Your session has ended. Sign in again.";
 
+type Transport = (input: string, init: RequestInit) => Promise<Response>;
+
+// The GitHub Pages build answers from a backend that runs in the browser; every other build calls the API.
+const transport: Transport =
+  import.meta.env.MODE === "pages"
+    ? async (input, init) => (await import("@/preview/transport")).previewFetch(input, init)
+    : (input, init) => fetch(input, init);
+
 function networkError() {
   return new ApiError(0, "Can't reach the server. Check your connection and try again.");
 }
@@ -43,7 +51,7 @@ async function send(path: string, init: ApiInit, access: string | null) {
   const json: unknown = typeof init.json === "function" ? (init.json as () => unknown)() : init.json;
   if (json !== undefined) headers.set("Content-Type", "application/json");
   try {
-    return await fetch(`/api${path}`, {
+    return await transport(`/api${path}`, {
       method: init.method ?? "GET",
       headers,
       body: json !== undefined ? JSON.stringify(json) : undefined,

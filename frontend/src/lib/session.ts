@@ -1,6 +1,8 @@
 import type { TokenPair } from "./types";
 
 const KEY = "llm.session";
+// The preview's backend keeps its data in this tab only, so its session stays in the tab too.
+const storage = import.meta.env.MODE === "pages" ? sessionStorage : localStorage;
 
 export type Session = TokenPair;
 
@@ -11,7 +13,7 @@ let cachedRaw: string | null = null;
 let cached: Session | null = null;
 
 function read(): Session | null {
-  const raw = localStorage.getItem(KEY);
+  const raw = storage.getItem(KEY);
   // useSyncExternalStore needs the same object back until the stored value really changes.
   if (raw !== cachedRaw) {
     cachedRaw = raw;
@@ -25,8 +27,8 @@ function read(): Session | null {
 }
 
 function write(session: Session | null) {
-  if (session) localStorage.setItem(KEY, JSON.stringify(session));
-  else localStorage.removeItem(KEY);
+  if (session) storage.setItem(KEY, JSON.stringify(session));
+  else storage.removeItem(KEY);
   listeners.forEach((listener) => listener());
 }
 

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
+    "test:preview": "playwright test -c playwright.preview.config.ts",
     "screenshots": "SCREENSHOTS=1 playwright test screenshots.spec.ts && node compress-screenshots.mjs",
     "typecheck": "tsc --noEmit"
   },

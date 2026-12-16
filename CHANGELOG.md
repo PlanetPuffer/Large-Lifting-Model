@@ -5,7 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A live preview on GitHub Pages: the web app on Alex's sample data, with a backend that runs in the browser and resets when the tab closes. `npm run build:pages` builds it, and `python manage.py export_preview` regenerates its fixtures from the demo seed and the demo coach.
+
 ### Fixed
+
+- The demo coach gives the same workout for the same request in every process. Before, the order of some choices depended on Python's per-process hash seed, so a restart could change the result.
 
 - Demo coach rewrites that name equipment, such as "no barbell" or "skip the machines", now swap out every move that uses it, not only moves with the word in their name, and never pick it as a replacement.
 - Demo coach recognises back discomfort in natural wording ("my lower back is tight", "stiff back", "tweaked my back") and swaps out the moves that load the back.

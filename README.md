@@ -1,5 +1,7 @@
 # Large Lifting Model
 
+**[Live preview](https://planetpuffer.github.io/Large-Lifting-Model/)**: try the app on sample data. It runs in your browser, with no server.
+
 [![CI](https://github.com/PlanetPuffer/Large-Lifting-Model/actions/workflows/ci.yml/badge.svg)](https://github.com/PlanetPuffer/Large-Lifting-Model/actions/workflows/ci.yml)
 
 An AI coach that writes your next workout, then rewrites it when your knee says no.

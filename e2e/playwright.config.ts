@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: ".",
   testMatch: "*.spec.ts",
+  testIgnore: "preview/**",
   // Screenshots write into the repo, so they only run when asked for.
   grep: process.env.SCREENSHOTS ? /@screenshots/ : undefined,
   grepInvert: process.env.SCREENSHOTS ? undefined : /@screenshots/,
