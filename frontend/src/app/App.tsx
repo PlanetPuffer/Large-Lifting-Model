@@ -4,6 +4,8 @@ import { RouterProvider } from "react-router-dom";
 import { Toaster } from "@/components/Toaster";
 import { AuthProvider } from "@/lib/auth";
 import { createQueryClient } from "@/lib/queryClient";
+import { preview } from "@/lib/runtime";
+import { PreviewBanner } from "@/preview/PreviewBanner";
 import { createRouter } from "./router";
 
 export function App() {
@@ -12,6 +14,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        {preview && <PreviewBanner />}
         <RouterProvider router={router} />
         <Toaster />
       </AuthProvider>

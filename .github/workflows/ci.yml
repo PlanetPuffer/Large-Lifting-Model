@@ -57,6 +57,37 @@ jobs:
       - run: npm run typecheck
       - run: npm test -- --run
       - run: npm run build
+      - name: Check the normal build carries none of the preview
+        run: |
+          test -d dist
+          if grep -rl -e "Old left shoulder strain" -e "runs in your browser on sample data" dist; then exit 1; fi
+      - run: npm run build:pages
+
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            e2e/package-lock.json
+      - run: npm ci && npm run build:pages
+        working-directory: frontend
+      - run: npm ci
+        working-directory: e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - run: npm run test:preview
+        working-directory: e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: preview-playwright-report
+          path: e2e/playwright-report/
+          retention-days: 7
 
   e2e:
     runs-on: ubuntu-latest

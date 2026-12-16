@@ -253,7 +253,7 @@ export default function BuildPage() {
           </Card>
         </div>
 
-        <aside className="grid gap-4 lg:sticky lg:top-8">
+        <aside className="grid gap-4 lg:sticky lg:top-[calc(var(--banner-h,0px)+2rem)]">
           <Card className="relative overflow-hidden p-6">
             <div
               aria-hidden="true"

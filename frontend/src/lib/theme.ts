@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { storage } from "./runtime";
 
 export type Theme = "dark" | "light";
 
@@ -14,7 +15,7 @@ export function setTheme(theme: Theme) {
   document.documentElement.classList.toggle("light", theme === "light");
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[theme]);
   try {
-    localStorage.setItem(KEY, theme);
+    storage().setItem(KEY, theme);
   } catch {
     // Private browsing can refuse storage; the theme still applies for this visit.
   }

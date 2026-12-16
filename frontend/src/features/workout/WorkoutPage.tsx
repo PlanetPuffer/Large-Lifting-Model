@@ -232,7 +232,7 @@ function WorkoutView({ workout }: { workout: Workout }) {
               <ExerciseSections exercises={version.exercises} />
             )}
           </div>
-          <aside className="grid gap-6 lg:sticky lg:top-8">
+          <aside className="grid gap-6 lg:sticky lg:top-[calc(var(--banner-h,0px)+2rem)]">
             {done && (
               <LogSummary
                 workout={workout}
