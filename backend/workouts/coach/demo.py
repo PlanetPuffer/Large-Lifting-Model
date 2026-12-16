@@ -97,11 +97,23 @@ PREFERRED = {
     "bodyweight": {"body"},
 }
 
+_ACHE = (
+    r"(?:tight|sore|stiff|achy|aching|aches?|pain\w*|hurt\w*|injur\w+|strain\w*|tweak\w*|spasm\w*)"
+)
+# "back is tight", "back pain": the back, optionally a linking word, then the complaint.
+_BACK_STATE = (
+    rf"(?: (?:is|feels?|was|has been|keeps|gets))?(?: (?:a bit|a little|really|very|so|too))?"
+    rf" {_ACHE}"
+)
+# "tight lower back", "tweaked my back", "bad back": the complaint, then the back.
+_BACK_DESCRIBED = (
+    rf"\b(?:{_ACHE}|bad|pulled)(?: in)?(?: (?:my|the|a))?(?: (?:lower|upper|mid))? back\b"
+)
 FLAG_PATTERNS = {
     "jump": re.compile(r"\bjump\w*|\bplyo\w*|\bhop\w*|\bimpact\b|\bbound\w*"),
     "knee": re.compile(r"\bknees?\b"),
     "shoulder": re.compile(r"\bshoulders?\b|\boverhead\b"),
-    "back": re.compile(r"\b(?:lower |bad |sore )?back (?:pain|injury|hurts?|strain)|\bbad back\b"),
+    "back": re.compile(rf"\bback{_BACK_STATE}\b|{_BACK_DESCRIBED}"),
 }
 LOOSE_BACK = re.compile(r"\bback\b|\blumbar\b|\bdisc\b|\bsciatica\b|\bspine\b")
 _WORD = r"(?!(?:and|or|but|please|for|because|on|my|the|any|more)\b)[a-z\-]+"
@@ -253,12 +265,11 @@ class _Plan:
         self.used = set()
 
     def ok(self, move):
-        name = move.name.lower()
         return (
             move.equip in self.available
             and not (move.flags & self.flags)
             and move.name not in self.used
-            and not any(word in name for word in self.keywords)
+            and not _avoided(move, self.keywords)
         )
 
     def queue(self, pattern, strict_tier=False):
@@ -448,7 +459,9 @@ class DemoCoach:
         plan.keywords = plan.keywords + keywords
 
         if flags or keywords:
-            notes += _swap(plan, exercises, lambda m: bool(m.flags & flags) or _named(m, keywords))
+            notes += _swap(
+                plan, exercises, lambda m: bool(m.flags & flags) or _avoided(m, keywords)
+            )
         if SHORTER.search(text):
             notes.append(_shorten(exercises))
         if EASIER.search(text):
@@ -508,8 +521,12 @@ class DemoCoach:
         return RecommendationDraft(headline=headline, reason=reason, request=new_request)
 
 
-def _named(move, keywords):
-    return any(word in move.name.lower() for word in keywords)
+def _avoided(move, keywords):
+    name = move.name.lower()
+    return any(
+        phrase in name or any(word.rstrip("s") in move.tools for word in phrase.split())
+        for phrase in keywords
+    )
 
 
 def _alternative(plan, move):

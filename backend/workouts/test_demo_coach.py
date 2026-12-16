@@ -3,7 +3,8 @@ from types import SimpleNamespace
 import pytest
 
 from workouts.coach import DemoCoach, VersionDraft
-from workouts.coach.moves import REGISTRY
+from workouts.coach.demo import _flags_in
+from workouts.coach.moves import MOVES, REGISTRY
 
 from .conftest import REQUEST
 
@@ -208,3 +209,165 @@ def test_recommendation_alternates_areas_and_steps_up_after_a_great_session():
     assert draft.request.target_area == "upper body"
     assert draft.request.difficulty == "hard"
     assert "5/5" in draft.reason
+
+
+def lower_body(**changes):
+    return build(workout_type="hypertrophy", target_area="lower body", length_minutes=60, **changes)
+
+
+def adjust_lower(draft, change_request):
+    return adjust(draft, change_request, workout_type="hypertrophy", target_area="lower body")
+
+
+def tools(draft):
+    return set().union(*(REGISTRY[n].tools for n in names(draft)))
+
+
+def test_no_barbell_swaps_barbell_lifts_that_have_no_barbell_in_the_name():
+    before = lower_body(include="front squat")
+    assert "Front Squat" in names(before)
+
+    after = adjust_lower(before, "No barbell, my lower back is tight")
+
+    assert "Front Squat" not in names(after)
+    assert "barbell" not in tools(after)
+    assert "back" not in flags(after)
+    assert "Nothing in this session conflicts" not in after.summary
+
+
+@pytest.mark.parametrize(
+    ("word", "include", "equipment"),
+    [
+        ("barbell", "front squat", "full_gym"),
+        ("dumbbell", "dumbbell", "full_gym"),
+        ("dumbbells", "dumbbell", "full_gym"),
+        ("machines", "machine", "full_gym"),
+        ("cables", "cable", "full_gym"),
+        ("bands", "banded", "home_basic"),
+    ],
+)
+def test_avoided_equipment_is_removed_and_never_chosen_as_a_replacement(word, include, equipment):
+    changes = {"include": include, "equipment": equipment, "target_area": ""}
+    before = build(length_minutes=60, **changes)
+    wanted = word.rstrip("s")
+    assert wanted in tools(before)
+
+    after = adjust(before, f"no {word} today", **changes)
+
+    assert wanted not in tools(after)
+    assert "Nothing in this session conflicts" not in after.summary
+
+
+def test_avoided_equipment_is_kept_out_of_generation_too():
+    draft = build(exclude="barbell, machines", length_minutes=60)
+
+    assert not tools(draft) & {"barbell", "machine"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "my lower back is tight",
+        "tight lower back",
+        "my back is sore",
+        "stiff back",
+        "I tweaked my back",
+        "back is achy",
+        "lower back pain",
+        "my back hurts",
+        "bad back",
+        "pain in my lower back",
+    ],
+)
+def test_back_discomfort_is_recognised_in_natural_phrasings(text):
+    assert "back" in _flags_in(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "upper back day",
+        "go back to basics",
+        "come back stronger",
+        "back squat",
+        "no back squat today",
+        "my knee is sore, back to normal soon",
+        "tight shoulders",
+    ],
+)
+def test_back_in_other_senses_is_not_a_flag(text):
+    assert "back" not in _flags_in(text)
+
+
+def test_upper_back_target_area_still_means_upper_body():
+    draft = build(target_area="upper back", workout_type="hypertrophy")
+
+    assert draft.title == "Upper-Body Hypertrophy"
+
+
+def test_back_squat_request_does_not_trigger_a_back_swap():
+    before = lower_body()
+
+    after = adjust_lower(before, "no back squat")
+
+    assert "Barbell Back Squat" not in names(after)
+
+
+def test_knee_request_swaps_step_up_for_a_knee_safe_move():
+    before = build(
+        workout_type="hypertrophy",
+        target_area="lower body",
+        equipment="dumbbells",
+        include="step-up",
+    )
+    assert "Dumbbell Step-Up" in names(before)
+
+    after = adjust(
+        before,
+        "My knee is sore today",
+        workout_type="hypertrophy",
+        target_area="lower body",
+        equipment="dumbbells",
+    )
+
+    assert "Dumbbell Step-Up" not in names(after)
+    assert "Reverse Lunge" not in names(after)
+    assert "knee" not in flags(after)
+
+
+@pytest.mark.parametrize("equipment", ["full_gym", "dumbbells", "home_basic", "bodyweight"])
+@pytest.mark.parametrize("area", ["lower body", "", "legs"])
+@pytest.mark.parametrize("workout_type", ["strength", "hypertrophy", "circuit", "hiit"])
+def test_knee_swaps_never_choose_knee_flagged_moves(equipment, area, workout_type):
+    changes = {"equipment": equipment, "target_area": area, "workout_type": workout_type}
+    before = build(length_minutes=60, **changes)
+
+    after = adjust(before, "my knee is sore", **changes)
+
+    swapped_in = set(names(after)) - set(names(before))
+    assert not any("knee" in REGISTRY[n].flags for n in swapped_in)
+    assert "knee" not in flags(after)
+
+
+def test_every_lunge_and_step_up_is_knee_flagged():
+    moves = [m for m in MOVES if "lunge" in m.name.lower() or "step-up" in m.name.lower()]
+
+    assert len(moves) >= 3
+    assert all("knee" in m.flags for m in moves), [m.name for m in moves if "knee" not in m.flags]
+
+
+def test_a_move_with_no_knee_safe_replacement_is_dropped_not_kept():
+    before = build(
+        workout_type="hiit", equipment="bodyweight", target_area="lower body", length_minutes=40
+    )
+
+    after = adjust(
+        before,
+        "my knee hurts",
+        workout_type="hiit",
+        equipment="bodyweight",
+        target_area="lower body",
+    )
+
+    assert "knee" not in flags(after)
+    assert len(names(after, "main")) >= 2

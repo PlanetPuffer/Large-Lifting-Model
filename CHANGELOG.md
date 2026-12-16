@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Demo coach rewrites that name equipment, such as "no barbell" or "skip the machines", now swap out every move that uses it, not only moves with the word in their name, and never pick it as a replacement.
+- Demo coach recognises back discomfort in natural wording ("my lower back is tight", "stiff back", "tweaked my back") and swaps out the moves that load the back.
+- "My knee is sore" no longer swaps in another knee-loading move. Reverse lunges, the leg press, box squats and wall sits now carry the knee flag, and replacements never carry a flag the request raised.
+
 ## [1.0.0] - 2026-12-15
 
 A full rebuild of the ENSF 607/608 course project as an app you can run with one command.
