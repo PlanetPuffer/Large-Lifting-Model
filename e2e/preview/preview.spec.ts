@@ -121,3 +121,11 @@ test("profile edits save, and the visitor can sign out or delete the account", a
   await page.getByRole("dialog").getByRole("button", { name: "Delete account" }).click();
   await expect(page.getByRole("button", { name: "Try the demo" })).toBeVisible();
 });
+
+test("the theme stays in the tab, and the preview leaves nothing in localStorage", async ({ page }) => {
+  await tryTheDemo(page);
+  await page.getByRole("button", { name: "Switch to light theme" }).first().click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/light/);
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.getItem("llm.theme")])).toEqual([0, "light"]);
+});

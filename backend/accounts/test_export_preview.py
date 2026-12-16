@@ -13,6 +13,8 @@ def test_export_matches_the_committed_preview_fixtures_and_leaves_no_guest(db, t
 
     assert not User.objects.exists()
     for name in ("guest.json", "coach.json"):
-        assert (tmp_path / name).read_bytes() == (DEFAULT_OUT / name).read_bytes(), name
+        assert (tmp_path / name).read_bytes() == (DEFAULT_OUT / name).read_bytes(), (
+            f"{name} is stale. Run `python manage.py export_preview` in backend/ and commit it."
+        )
     guest = json.loads((tmp_path / "guest.json").read_text())
     assert sorted(w["id"] for w in guest["workouts"]) == list(range(1, 14))

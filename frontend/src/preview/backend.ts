@@ -90,12 +90,17 @@ const boolean: Rule = (value) => {
   return { error: "Must be a valid boolean." };
 };
 
-const pastDate: Rule = (value) => {
-  const valid = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
-  if (!valid) return { error: "Date has wrong format. Use one of these formats instead: YYYY-MM-DD." };
-  if (value > new Date().toISOString().slice(0, 10)) return { error: "Date of birth cannot be in the future." };
-  return { value };
-};
+/** A real calendar date (Date.parse would roll 2026-02-31 over to March) no later than the UTC day of `now`. */
+const pastDate =
+  (now: number): Rule =>
+  (value) => {
+    const time = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value) : NaN;
+    if (Number.isNaN(time) || iso(time).slice(0, 10) !== value) {
+      return { error: "Date has wrong format. Use one of these formats instead: YYYY-MM-DD." };
+    }
+    if (value > iso(now).slice(0, 10)) return { error: "Date of birth cannot be in the future." };
+    return { value };
+  };
 
 function validate(fields: Record<string, Field>, body: unknown, partial: boolean) {
   const input = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
@@ -131,10 +136,10 @@ const REQUEST_FIELDS: Record<keyof WorkoutRequest, Field> = {
   notes: { rule: text(500), default: "" },
 };
 
-const PROFILE_FIELDS: Record<string, Field> = {
+const profileFields = (now: number): Record<string, Field> => ({
   first_name: { rule: text(150) },
   last_name: { rule: text(150) },
-  date_of_birth: { rule: pastDate, nullable: true },
+  date_of_birth: { rule: pastDate(now), nullable: true },
   gender: { rule: choice(["male", "female", "other"], true), nullable: true },
   height_cm: { rule: decimal(50, 300), nullable: true },
   weight_kg: { rule: decimal(20, 500), nullable: true },
@@ -143,7 +148,7 @@ const PROFILE_FIELDS: Record<string, Field> = {
   goal: { rule: text(255) },
   injuries: { rule: text(Infinity) },
   notes: { rule: text(Infinity) },
-};
+});
 
 const UPDATE_FIELDS: Record<string, Field> = {
   selected_version: { rule: integer(0, Number.MAX_SAFE_INTEGER) },
@@ -247,8 +252,8 @@ export function createBackend(seed: GuestSeed, loadCoach: () => Promise<Coach>, 
     return reply(204);
   }
 
-  function updateProfile(account: Account, body: unknown) {
-    const { data, errors } = validate(PROFILE_FIELDS, body, true);
+  function updateProfile(account: Account, call: Call) {
+    const { data, errors } = validate(profileFields(call.now), call.body, true);
     if (Object.keys(errors).length) return invalid(errors);
     const profile = { ...account.profile, ...data } as Profile;
     profile.onboarded = Boolean(profile.experience && profile.favourite_type);
@@ -349,7 +354,7 @@ export function createBackend(seed: GuestSeed, loadCoach: () => Promise<Coach>, 
       pattern: /^\/me\/$/,
       methods: {
         GET: (account) => reply(200, account.profile),
-        PATCH: (account, call) => updateProfile(account, call.body),
+        PATCH: (account, call) => updateProfile(account, call),
         DELETE: deleteAccount,
       },
     },

@@ -1,3 +1,4 @@
+import { preview } from "./runtime";
 import { sessionStore } from "./session";
 
 export class ApiError extends Error {
@@ -35,11 +36,9 @@ const SESSION_ENDED = "Your session has ended. Sign in again.";
 
 type Transport = (input: string, init: RequestInit) => Promise<Response>;
 
-// The GitHub Pages build answers from a backend that runs in the browser; every other build calls the API.
-const transport: Transport =
-  import.meta.env.MODE === "pages"
-    ? async (input, init) => (await import("@/preview/transport")).previewFetch(input, init)
-    : (input, init) => fetch(input, init);
+const transport: Transport = preview
+  ? async (input, init) => (await import("@/preview/transport")).previewFetch(input, init)
+  : (input, init) => fetch(input, init);
 
 function networkError() {
   return new ApiError(0, "Can't reach the server. Check your connection and try again.");

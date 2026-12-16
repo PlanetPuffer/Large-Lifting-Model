@@ -117,6 +117,14 @@ describe("profile", () => {
     });
   });
 
+  it("accepts only real dates up to today", async () => {
+    const error = (date_of_birth: string, now = NOW) => call("PATCH", "/me/", { date_of_birth }, { now }).then((r) => r.body);
+    expect(await error("2026-02-31")).toEqual({ date_of_birth: ["Date has wrong format. Use one of these formats instead: YYYY-MM-DD."] });
+    expect(await error("2027-03-11")).toEqual({ date_of_birth: ["Date of birth cannot be in the future."] });
+    tokens = await signIn(NOW + DAY);
+    expect(await error("2027-03-11", NOW + DAY)).toMatchObject({ date_of_birth: "2027-03-11" });
+  });
+
   it("deletes the account, after which its tokens stop working", async () => {
     expect((await call("DELETE", "/me/")).status).toBe(204);
     expect(await call("GET", "/me/")).toEqual({ status: 401, body: { detail: "User not found", code: "user_not_found" } });

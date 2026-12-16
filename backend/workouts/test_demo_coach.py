@@ -500,14 +500,22 @@ def test_a_bare_gear_phrase_removes_the_whole_class():
     assert not tools(after) & {"bar", "barbell"}
 
 
-def test_the_same_request_gives_the_same_workout_in_every_process():
+def test_the_same_request_and_rewrites_give_the_same_workout_in_every_process():
     # String hashing is salted per process, so this catches iteration over sets of names.
     script = (
         "from types import SimpleNamespace\n"
         "from workouts.coach import DemoCoach\n"
         f"request = {REQUEST!r}\n"
-        "profile = SimpleNamespace(injuries='', favourite_type='strength', goal='')\n"
-        "print(DemoCoach().generate(profile, request, []).model_dump_json())\n"
+        "profile = SimpleNamespace(\n"
+        "    injuries='Old left shoulder strain', favourite_type='strength', goal=''\n"
+        ")\n"
+        "coach = DemoCoach()\n"
+        "first = coach.generate(profile, request, [])\n"
+        "print(first.model_dump_json())\n"
+        "versions = [first.model_dump()]\n"
+        "for change in ('no jumping', 'shorter', 'harder', 'my knee is sore'):\n"
+        "    versions.append(coach.adjust(profile, request, versions, change).model_dump())\n"
+        "    print(versions[-1])\n"
     )
     outputs = {
         subprocess.run(
