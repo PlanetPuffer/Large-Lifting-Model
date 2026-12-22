@@ -115,7 +115,7 @@ export function AppShell() {
         ref={main}
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-5xl px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8 outline-none sm:px-8 md:px-10 md:pb-16 md:pt-14 lg:px-14"
+        className="mx-auto w-full max-w-5xl scroll-mt-16 px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8 outline-none sm:px-8 md:scroll-mt-0 md:px-10 md:pb-16 md:pt-14 lg:px-14"
       >
         <Outlet />
       </main>

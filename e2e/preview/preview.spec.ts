@@ -170,6 +170,7 @@ test.describe("on a phone", () => {
 
     const main = page.getByRole("main");
     await expect(main).toBeFocused();
-    await expect.poll(() => main.evaluate((element) => Math.abs(Math.round(element.getBoundingClientRect().top)))).toBe(0);
+    // Just below the 64px header.
+    await expect.poll(() => main.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(64);
   });
 });
