@@ -1,9 +1,10 @@
 import type { ComponentType } from "react";
-import { Outlet, createBrowserRouter, type RouteObject } from "react-router-dom";
+import { createBrowserRouter, type RouteObject } from "react-router-dom";
 import { Splash } from "@/components/Splash";
 import { AppShell } from "./AppShell";
 import { RequireSession, RequireSignedOut } from "./guards";
 import { NotFoundPage } from "./NotFoundPage";
+import { Root } from "./Root";
 import { RouteErrorPage } from "./RouteErrorPage";
 
 const page = (load: () => Promise<{ default: ComponentType }>): RouteObject => ({
@@ -13,7 +14,7 @@ const page = (load: () => Promise<{ default: ComponentType }>): RouteObject => (
 
 export const routes: RouteObject[] = [
   {
-    element: <Outlet />,
+    element: <Root />,
     hydrateFallbackElement: <Splash />,
     errorElement: <RouteErrorPage />,
     children: [

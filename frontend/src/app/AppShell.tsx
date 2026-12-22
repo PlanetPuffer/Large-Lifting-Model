@@ -1,4 +1,5 @@
 import { Dumbbell, Flame, History, UserRound, type LucideIcon } from "lucide-react";
+import { useRef, type MouseEvent } from "react";
 import { NavLink, Outlet, useNavigation } from "react-router-dom";
 import { Logo, LogoMark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -19,11 +20,20 @@ export function AppShell() {
   const { data: profile } = useProfile();
   const loading = useNavigation().state === "loading";
   const name = profile ? fullName(profile.first_name, profile.last_name) : "";
+  const main = useRef<HTMLElement>(null);
+
+  // Followed natively, the #main hash is a history entry the router restores an old scroll position for.
+  function skipToContent(event: MouseEvent) {
+    event.preventDefault();
+    main.current?.focus({ preventScroll: true });
+    main.current?.scrollIntoView();
+  }
 
   return (
     <div className="min-h-dvh md:pl-64">
       <a
         href="#main"
+        onClick={skipToContent}
         className="sr-only z-50 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-fg focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
         Skip to content
@@ -102,9 +112,10 @@ export function AppShell() {
       </header>
 
       <main
+        ref={main}
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-5xl px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8 outline-none sm:px-8 md:px-10 md:pb-16 md:pt-14 lg:px-14"
+        className="mx-auto w-full max-w-5xl scroll-mt-16 px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-8 outline-none sm:px-8 md:scroll-mt-0 md:px-10 md:pb-16 md:pt-14 lg:px-14"
       >
         <Outlet />
       </main>

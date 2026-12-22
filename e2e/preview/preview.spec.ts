@@ -129,3 +129,48 @@ test("the theme stays in the tab, and the preview leaves nothing in localStorage
   await expect(page.locator("html")).toHaveClass(/light/);
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.getItem("llm.theme")])).toEqual([0, "light"]);
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
+
+  // Retries, because the page is only tall enough once its data has loaded.
+  async function scrollDown(page: Page, y: number) {
+    await expect.poll(() => page.evaluate((top) => (window.scrollTo(0, top), window.scrollY), y)).toBe(y);
+  }
+
+  test("new pages open at the top, and Back and Forward return to where you were", async ({ page }) => {
+    await page.goto("./");
+    await expect(page.getByRole("button", { name: "Try the demo" })).toBeVisible();
+    await scrollDown(page, 150);
+    await page.getByRole("button", { name: "Try the demo" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Ready, Alex?" })).toBeVisible();
+    await expect.poll(() => scrollY(page)).toBe(0);
+
+    await scrollDown(page, 600);
+    await page.getByRole("link", { name: "History" }).last().click();
+    await expect(page.getByRole("region", { name: "All workouts" })).toBeVisible();
+    await expect.poll(() => scrollY(page)).toBe(0);
+
+    await scrollDown(page, 500);
+    await page.goBack();
+    await expect.poll(() => scrollY(page)).toBe(600);
+    await page.goForward();
+    await expect.poll(() => scrollY(page)).toBe(500);
+  });
+
+  test("the skip link still goes to the content", async ({ page }) => {
+    await tryTheDemo(page);
+    // Opened directly, so this is the history entry without a key, like the one a hash link adds.
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Ready, Alex?" })).toBeVisible();
+    await scrollDown(page, 600);
+    await page.getByRole("link", { name: "Skip to content" }).press("Enter");
+
+    const main = page.getByRole("main");
+    await expect(main).toBeFocused();
+    // Just below the 64px header.
+    await expect.poll(() => main.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(64);
+  });
+});

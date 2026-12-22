@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- New pages open at the top instead of keeping the previous page's scroll position, and Back and Forward return to where you were.
+
 ## [1.1.0] - 2026-12-15
 
 A live preview anyone can open in the browser, and a more careful demo coach.
